@@ -63,7 +63,7 @@ test('string-only request gives the same result as before', () => {
   assert.deepEqual(checkRequest(JSON.stringify(OK)), { ok: true, items: OK.items.map((it) => ({ ...it, companions: it.companions ?? {} })) });
 });
 
-bad('too large',' '.repeat(32769), 'file_too_large', null);
+bad('too large', ' '.repeat(32769), 'file_too_large', null);
 bad('not json', '{', 'not_json', null);
 bad('no items', {}, 'bad_shape', null);
 bad('11 items', { items: Array.from({ length: 11 }, (_, n) => ({ ...clone(OK.items[0]), id: `pr_${n}` })) }, 'too_many_items', null);
