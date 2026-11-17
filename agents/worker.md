@@ -24,4 +24,5 @@ Use the format the brief or skill template defines; otherwise:
 - Changed or created files.
 - Each check you ran, with its command and result. For failures: location, message, and the failing command.
 - Choices you settled, and anything you could not confirm under "Unverified".
+- List each decision you marked with `Claude 결정(미확인)` in your report as `file:line — decision`.
 - Stay under 1,500 tokens unless the brief sets another cap. When the full result runs longer, write it to the path the brief names and return the path with a summary.

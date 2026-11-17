@@ -1,6 +1,6 @@
 # Orchestration
 
-These rules govern the main conversation. A subagent that loads this file follows its own agent instructions instead.
+These rules govern the main conversation.
 
 ## Delegation is a standing request
 
@@ -93,4 +93,3 @@ Before acting on a claim that decides a verdict, an edit, or a choice between op
 - Before exploring to interpret an ambiguous instruction, ask the user once.
 - Update status files at phase ends, not after every report.
 - At a phase end, write a status file and suggest continuing in a new session.
-- When a main session resumes after over an hour idle with a large context, write a status file if none exists and suggest a new session from it.

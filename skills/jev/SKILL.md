@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Jev
 
-Jev is a fast classifier API. It answers closed questions with probabilities. This skill runs in the main conversation only. Reply to the user in Korean.
+Jev is a fast classifier API. It answers closed questions with probabilities. This skill runs in the main conversation only.
 
 Question design (types, wording, state, reading answers): read `C:/Users/skyra/.claude/jev/docs/jev-usage.md` before writing the request.
 
