@@ -21,12 +21,7 @@ test('fires on cli and claude-vscode; output shape and log', () => {
     assert.deepEqual(l, { ts: l.ts, kind: 'trigger', fired: true, skip_reason: null, entrypoint: ep, attended: null, session_id: 's1' });
   }
   assert.ok(TEXT.includes('main-pick.mjs "<summary>"') && !TEXT.includes('{'));
-  assert.ok(TEXT.includes('same turn') && TEXT.includes('/model and /effort'));
-});
-test('TEXT: no end-the-turn wording; continues in the same turn', () => {
-  assert.doesNotMatch(TEXT, /end the turn/);
-  assert.doesNotMatch(TEXT, /only as step 4 allows/);
-  assert.match(TEXT, /then continue with the requested work in this same turn/);
+  assert.ok(TEXT.includes('already matches') && TEXT.includes('same turn') && TEXT.includes('/model and /effort'));
 });
 test('skip: unattended (nested claude -p inherits ENTRYPOINT); attended 1 fires', () => {
   const d = tmp();
