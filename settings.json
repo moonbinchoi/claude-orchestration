@@ -54,6 +54,26 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "C:/Users/skyra/.claude/hooks/context-notice.mjs"
+            ],
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "C:/Users/skyra/.claude/hooks/sensitivity-notice.mjs"
+            ],
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -83,6 +103,19 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "C:/Users/skyra/.claude/hooks/sensitivity-notice.mjs"
+            ],
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -109,6 +142,41 @@
               "C:/Users/skyra/.claude/hooks/frontmatter-validate.mjs"
             ],
             "timeout": 40
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "C:/Users/skyra/.claude/hooks/context-notice.mjs"
+            ],
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "C:/Users/skyra/.claude/hooks/sensitivity-notice.mjs"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "C:/Users/skyra/.claude/hooks/sensitivity-notice.mjs"
+            ],
+            "timeout": 5
           }
         ]
       }

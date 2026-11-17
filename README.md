@@ -11,7 +11,7 @@ This is a personal setup published as a reference, not a drop-in package. It was
 | `CLAUDE.md` | Global writing and answering rules (replies in Korean, agent-facing text in English, a marker for decisions the user has not confirmed). |
 | `rules/orchestration.md` | When the main conversation delegates, which agent gets which work, how to pick each agent's model, and the brief format. |
 | `agents/` | Subagents: `explorer` (locate), `analyst` (explain), `researcher` (web), `worker` (execute a brief), `reviewer` (review), and `general-purpose` (twin of `worker`, kept because some plugins dispatch it by name). |
-| `hooks/` | Commit guard (shows the commit procedure, requires a `Co-Authored-By` trailer, blocks `--no-verify`/force options), agent/skill frontmatter validation, a session-start health check, and a git pre-commit hook. |
+| `hooks/` | Commit guard (shows the commit procedure, requires a `Co-Authored-By` trailer, blocks `--no-verify`/force options), agent/skill frontmatter validation, a session-start health check, and a git pre-commit hook. Notice hooks (never block): `context-notice.mjs` warns once when the main context crosses 100K and 200K tokens (size read by `context-size.mjs`); `sensitivity-notice.mjs` warns when the main session or a finished subagent wrote to protected files, using `sensitivity.mjs` (rates Write/Edit targets), `asset-snapshot.mjs` (before/after repository snapshots), `snapshot-diff.mjs` (compares them), and `lost-history.mjs` (finds commits that became unreachable). |
 | `jev/` | The Jev router and its guards (see below), plus `docs/jev-usage.md`. |
 | `skills/jev/` | `/jev` skill: ask Jev ad-hoc classification questions from a session. |
 | `settings.json` | Hook wiring, env flags, enabled plugins. |
