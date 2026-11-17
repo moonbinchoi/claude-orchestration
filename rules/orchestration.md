@@ -79,6 +79,8 @@ For bulk input, tell the agent to read only grep hits, write interim results to 
 
 `reviewer` has no Write tool: it returns its full result in the report, so give it no output path.
 
+Put a line `Review-basis: <s3|skill|rule|user> D<1-4>` right after the Summary line of every `reviewer` brief: the first cause that applies, in that order, and the reviewed work's grade on the Model scale. The registry keeps the brief, so reviews can be counted by cause and grade.
+
 Before acting on a claim that decides a verdict, an edit, or a choice between options, read the lines it cites yourself. A verbatim quote with its path and line range in the agent's report counts as read.
 
 ## Interruptions
