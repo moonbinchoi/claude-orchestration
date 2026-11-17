@@ -61,6 +61,7 @@ On BLOCKED:
 
 - S3 writes (global instruction assets, deletion of git-tracked files, git history rewrite) raise a sensitivity notice: follow it.
 - Work with no S3 write: send no review when it wrote nothing. When it wrote (S2), send one `reviewer` review only at D3 or above.
+- Send every review a skill requires, whatever the difficulty.
 
 ## Brief
 
