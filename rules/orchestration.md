@@ -93,4 +93,4 @@ Before acting on a claim that decides a verdict, an edit, or a choice between op
 - Before exploring to interpret an ambiguous instruction, ask the user once.
 - Update status files at phase ends, not after every report.
 - At a phase end, write a status file and suggest continuing in a new session.
-- When you write a new-session handoff prompt, also recommend Code Mode or normal mode to the user, following `C:\Users\skyra\.claude\reference\code-mode.md`. Read that file; do not WebSearch Code Mode. Claude 결정(미확인)
+- When you write a new-session handoff prompt, also recommend Code Mode or normal mode to the user, following `C:\Users\skyra\.claude\reference\code-mode.md`. Read that file; do not WebSearch Code Mode.

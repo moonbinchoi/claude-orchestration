@@ -1,6 +1,6 @@
 # Claude Code "Code Mode" (reference)
 
-Source: official docs https://code.claude.com/docs/en/code-mode. Re-check the docs only if the Claude Code version is newer than v2.1.329; the feature is experimental and "may change or be removed in any release". (The re-check threshold is Claude 결정(미확인))
+Source: official docs https://code.claude.com/docs/en/code-mode. Re-check the docs only if the Claude Code version is newer than v2.1.329; the feature is experimental and "may change or be removed in any release".
 
 ## What it is
 - Opt-in, off by default. Claude writes JavaScript that makes several tool calls in one step; Claude Code runs it in the session. Without it, tools (Bash, Read, Edit, ...) are called one at a time.
@@ -29,8 +29,8 @@ Source: official docs https://code.claude.com/docs/en/code-mode. Re-check the do
 - Resume: a Code Mode session resumes only when launched with the env var on; a non-Code-Mode session resumes without it.
 - A bare `Code Mode (experimental) isn't available` line names the reason; the docs table maps reasons to fixes.
 
-## Handoff recommendation guide (Claude 결정(미확인))
-Use when writing a new-session handoff prompt. Judge from the next session's planned work and the user's environment; the user launches the session and chooses the mode. Claude 결정(미확인)
-- Recommend Code Mode when the next work is mostly repeated edits over many files, filter-heavy searches/log scans, or many independent commands, and none of the "normal" conditions apply. Claude 결정(미확인)
-- Recommend normal when any of: needs Remote Control, Chrome, computer use, Desktop/VS Code, or a background session; mostly short steps or heavy back-and-forth with the user; relies on auto-mode classifier reviewing each call; must run unattended with strict per-call prompts; unsure whether the launch environment meets the requirements. Claude 결정(미확인)
-- State the recommendation with a one-line reason, and say which mode the current session is in (REPL tool present = Code Mode). If Code Mode is recommended and the user's launch is not already Code Mode, say it needs `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` at launch. Claude 결정(미확인)
+## Handoff recommendation guide
+Use when writing a new-session handoff prompt. Judge from the next session's planned work and the user's environment; the user launches the session and chooses the mode.
+- Recommend Code Mode when the next work is mostly repeated edits over many files, filter-heavy searches/log scans, or many independent commands, and none of the "normal" conditions apply.
+- Recommend normal when any of: needs Remote Control, Chrome, computer use, Desktop/VS Code, or a background session; mostly short steps or heavy back-and-forth with the user; relies on auto-mode classifier reviewing each call; must run unattended with strict per-call prompts; unsure whether the launch environment meets the requirements.
+- State the recommendation with a one-line reason, and say which mode the current session is in (REPL tool present = Code Mode). If Code Mode is recommended and the user's launch is not already Code Mode, say it needs `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` at launch.
