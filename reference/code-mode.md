@@ -31,6 +31,7 @@ Source: official docs https://code.claude.com/docs/en/code-mode. Re-check the do
 
 ## Handoff recommendation guide
 Use when writing a new-session handoff prompt. Judge from the next session's planned work and the user's environment; the user launches the session and chooses the mode.
+- Do not weigh the current session's surface (VS Code extension/GUI or CLI). The user switches between GUI and CLI as needed, so a GUI session is no reason to lean toward normal; judge only from the next work. If Code Mode is recommended, the user launches that session in the CLI.
 - Recommend Code Mode when the next work is mostly repeated edits over many files, filter-heavy searches/log scans, or many independent commands, and none of the "normal" conditions apply.
-- Recommend normal when any of: needs Remote Control, Chrome, computer use, Desktop/VS Code, or a background session; mostly short steps or heavy back-and-forth with the user; relies on auto-mode classifier reviewing each call; must run unattended with strict per-call prompts; unsure whether the launch environment meets the requirements.
+- Recommend normal when any of: the next work itself needs Remote Control, Chrome, computer use, Desktop/VS Code, or a background session; mostly short steps or heavy back-and-forth with the user; relies on auto-mode classifier reviewing each call; must run unattended with strict per-call prompts; unsure whether the launch environment meets the requirements.
 - State the recommendation with a one-line reason, and say which mode the current session is in (REPL tool present = Code Mode). If Code Mode is recommended and the user's launch is not already Code Mode, say it needs `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` at launch.
