@@ -200,7 +200,7 @@
     "mattpocock-skills@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "andrej-karpathy-skills@karpathy-skills": true
+    "andrej-karpathy-skills@synced": false
   },
   "extraKnownMarketplaces": {
     "ponytail": {

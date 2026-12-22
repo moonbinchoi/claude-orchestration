@@ -36,7 +36,7 @@ Every Jev call fails open: without the API key, or when the API is slow or down,
 - Node.js 20.3 or later, on `PATH`
 - Git (Git for Windows: the session check looks for its `zoneinfo` data)
 - Optional: a TypeSafe API key in the `TYPESAFE_API_KEY` environment variable, for the Jev hooks
-- Plugins referenced in `settings.json`: `superpowers`, `mattpocock-skills`, `ponytail`, `andrej-karpathy-skills`. The `sdlc` plugin is a separate local repository and is not included.
+- Plugins referenced in `settings.json`: `superpowers`, `mattpocock-skills`, `ponytail`. The `sdlc` plugin is a separate local repository and is not included.
 
 ## Trying it
 
