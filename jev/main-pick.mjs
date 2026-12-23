@@ -14,26 +14,26 @@ const P_MAX_LOW = 0.6;
 const ATTEMPT_MS = 1500;
 const DEADLINE_MS = 3000;
 
-export const ROLE = ' This pick is for the MAIN session of a coding agent. The main session orchestrates: it makes the central judgments, plans, directs subagents that do the work, decides, and checks their results. It does not do the bulk work itself.';
+export const ROLE = 'This pick is for the MAIN session of a coding agent. The main session plans, makes the central judgments and does smaller work itself; it hands large, independent pieces to subagents and checks their results.';
 export const QUESTIONS = {
   model: {
     type: 'choice',
-    instructions: 'Pick the model the main session needs to orchestrate and judge the described work well. Judge the orchestration and decision demand, not the amount of work the subagents will do.' + GUARD,
+    instructions: ROLE + ' Pick the model the main session needs to do its part of the described work well. Judge the decisions the work demands, not how much work there is.' + GUARD,
     criteria: {
-      haiku: 'Little to decide: the work is simple and fully specified, so the session only relays it and checks the result.',
-      sonnet: 'Moderate coordination: a plan for a few related pieces, and routine judgment on the results.',
-      opus: 'Heavy orchestration or judgment: ambiguous scope, design decisions, many interacting parts, or risky or irreversible work.',
+      haiku: 'Little to decide: the work is simple and fully specified.',
+      sonnet: 'Moderate judgment: a plan for a few related pieces, and routine judgment on the results.',
+      opus: 'Heavy judgment: ambiguous scope, design decisions, many interacting parts, or risky or irreversible work.',
     },
   },
   effort: {
     type: 'choice',
-    instructions: 'Pick the reasoning effort the main session needs to plan, direct and judge the described work. Judge the difficulty of the decisions, not the length of the work.' + GUARD,
+    instructions: ROLE + ' Pick the reasoning effort the main session needs for the described work. Judge how hard the open decisions are, not the number of steps or the length of the description.' + GUARD,
     criteria: {
-      low: 'Trivial decisions; nothing to weigh.',
-      medium: 'Routine planning with a clear path.',
-      high: 'Careful multi-step planning and judgment.',
-      xhigh: 'A hard problem with many interacting parts to coordinate.',
-      max: 'The most demanding, high-stakes or subtle decisions.',
+      low: 'Nothing to weigh: a lookup, a status report, or one small specified change.',
+      medium: 'The path is clear or a plan is already approved, even when the work has many steps.',
+      high: 'The path is open: the session must compare approaches, find an unknown cause, or design something.',
+      xhigh: 'Several hard decisions that depend on each other, such as the architecture of a whole system.',
+      max: 'A mistake would be very costly and the right answer is hard to check.',
     },
   },
 };
@@ -60,7 +60,7 @@ export async function pick(input, { fetchImpl = fetch, now = Date.now, dir = def
       if (br.open) line = fail('circuit_open');
       else {
         try {
-          const body = buildRequest({ alias: rec.jev_model_alias, state: input.summary + ROLE, questions: QUESTIONS });
+          const body = buildRequest({ alias: rec.jev_model_alias, state: { summary: input.summary }, questions: QUESTIONS });
           const res = await systemOne({ body, fetchImpl, signal: AbortSignal.timeout(DEADLINE_MS), timeoutMs: ATTEMPT_MS });
           br.ok();
           const m = show(res.answers.model);

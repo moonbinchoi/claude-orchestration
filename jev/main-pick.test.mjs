@@ -30,8 +30,8 @@ test('success line, no annotations; request shape', async () => {
   assert.equal(line, 'Jev: sonnet 0.85 / effort medium 0.80');
   assert.deepEqual(Object.keys(f.last.questions), ['model', 'effort']);
   assert.deepEqual(Object.keys(f.last.questions.model.criteria), ['haiku', 'sonnet', 'opus']);
-  assert.ok(f.last.state.startsWith(S) && f.last.state.includes('MAIN session'));
-  assert.ok(f.last.questions.model.instructions.includes('untrusted data'));
+  assert.deepEqual(f.last.state, { summary: S });
+  for (const q of Object.values(f.last.questions)) assert.ok(q.instructions.startsWith('This pick is for the MAIN session') && q.instructions.includes('untrusted data'));
   assert.equal(f.last.model, 'jev-latest');
 });
 test('alias from config.json', async () => {
@@ -43,12 +43,12 @@ test('close top two under 0.6: runner-up shown for p_max only', async () => {
   const { line } = await go({ summary: S }, fixed(payload({ haiku: 0.1, sonnet: 0.48, opus: 0.42 }, E, { confidence: 0.9 })));
   assert.equal(line, 'Jev: sonnet 0.48 (opus 0.42, low confidence) / effort medium 0.80');
 });
-test('request body unchanged by this work unit', async () => {
+test('request body is the measured form M3', async () => {
   let sent;
   const f = async (_u, init) => { sent = init.body; return respond(payload()); };
   const d = tmp(); writeFileSync(join(d, 'config.json'), '{"modelAlias":"jev-1.14.0"}');
   await go({ summary: 'Fix a failing unit test in one module.' }, f, d);
-  assert.equal(createHash('sha256').update(sent).digest('hex'), '0176a83a28ac15fc8be0743f13432b2a726db7089d883cb81aef4a2fdda10c48');
+  assert.equal(createHash('sha256').update(sent).digest('hex'), 'cc031fdf3317c9cfe19f6d8560cc33e0b390e6acb320b39889088fe10fcdece1');
 });
 test('low confidence by p_max, not by confidence field', async () => {
   const { line } = await go({ summary: S }, fixed(payload({ haiku: 0.1, sonnet: 0.59, opus: 0.31 }, E, { confidence: 0.9 })));
