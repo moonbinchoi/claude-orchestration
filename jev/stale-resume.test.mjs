@@ -34,7 +34,7 @@ test('the resend after a block passes and tells the model the gap and context', 
   onPrompt(input, { dir, env, now: at(HOUR + 60000) });
   const h = onPrompt(input, { dir, env, now: at(HOUR + 120000) }).hookSpecificOutput;
   assert.equal(h.hookEventName, 'UserPromptSubmit');
-  assert.ok(h.additionalContext.includes('62 min') && h.additionalContext.includes('195K') && h.additionalContext.includes('status file'), h.additionalContext);
+  assert.ok(h.additionalContext.includes('62 min') && h.additionalContext.includes('195K') && h.additionalContext.includes('continue with the request') && h.additionalContext.includes('At the next phase end'), h.additionalContext);
 });
 test('unparsable timestamp or a session id with path characters: no block', () => {
   const bad = setup([rec({ timestamp: 'x' })]);

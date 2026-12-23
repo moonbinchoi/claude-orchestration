@@ -22,6 +22,7 @@ test('fires on cli and claude-vscode; output shape and log', () => {
   }
   assert.ok(TEXT.includes('main-pick.mjs "<summary>"') && !TEXT.includes('{'));
   assert.ok(TEXT.includes('already matches') && TEXT.includes('same turn') && TEXT.includes('/model and /effort'));
+  assert.match(TEXT, /^1\) If the prompt only points to files, read those files first\. Write a 1-2 sentence/m);
 });
 test('step 4: a Fable session shows the line, says the pick does not cover Fable, and continues', () => {
   const step4 = TEXT.split('\n').find((l) => l.startsWith('4)'));

@@ -47,7 +47,7 @@ export function onPrompt(input, { dir, env = process.env, now = Date.now, reader
     try { writeFileSync(join(markerDir, `${sid}-${at}`), '', { flag: 'wx' }); } catch (e) {
       if (e?.code !== 'EEXIST') return null;
       // the resend: the model cannot see idle time, so tell it for the Long work rule
-      return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: `This session resumed after ${gapMin} min idle with about ${k}K tokens of context; the cache was rewritten. Apply the Long work rule: write a status file if none exists and suggest a new session from it.` } };
+      return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: `This session resumed after ${gapMin} min idle with about ${k}K tokens of context; the cache was rewritten. The user saw this cost and chose to continue here, so continue with the request. At the next phase end, apply the Long work rule.` } };
     }
 
     const tier = Object.keys(WRITE_PRICE).find((k) => String(last.message.model ?? '').includes(k));

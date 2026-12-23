@@ -7,7 +7,7 @@ const ENTRYPOINTS = ['cli', 'claude-vscode'];
 
 export const TEXT = [
   'First prompt of this session: first run the model pick below; start the requested work only as step 4 allows.',
-  '1) Write a 1-2 sentence English summary of the requested work, with secrets, paths, URLs, emails, names and code removed. Use no slashes, quotes, backslashes, dollar signs or backticks.',
+  '1) If the prompt only points to files, read those files first. Write a 1-2 sentence English summary of the requested work, with secrets, paths, URLs, emails, names and code removed. Use no slashes, quotes, backslashes, dollar signs or backticks.',
   '2) Run this with the Bash tool, replacing <summary> with your summary:',
   'node C:/Users/skyra/.claude/jev/main-pick.mjs "<summary>"',
   '3) Show the user the output line as is. If it starts with "Jev failed", or the command fails, is denied, or prints anything other than one line starting with "Jev:", state the cause and ask the user whether to proceed.',
