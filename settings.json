@@ -216,6 +216,7 @@
       }
     }
   },
+  "bashOutputMaxChars": 10000,
   "effortLevel": "medium",
   "modelSettings": {
     "claude-sonnet-5": {

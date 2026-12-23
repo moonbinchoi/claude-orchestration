@@ -16,6 +16,7 @@
 !/projects/e--Claude-orchestration/memory/
 !/settings.json
 !/hooks/
+!/tools/
 !/jev/
 /jev/shadow.jsonl
 /jev/cache/

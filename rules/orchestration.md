@@ -2,16 +2,43 @@
 
 These rules govern the main conversation.
 
+## Large output
+
+Filter command output and files with `sift.py`. Call it through Bash; PowerShell 5.1 breaks quotes and Korean arguments.
+
+```
+python C:/Users/skyra/.claude/tools/sift.py [--keep REGEX | --py CODE] [--start REGEX | --whole] (FILE... | -- COMMAND ARG...)
+```
+
+- A record is one line. `--start REGEX` starts a new record at each matching line; `--whole` makes the whole file or output one record.
+- `--keep` prints the records the regex matches. `--py -` reads Python from stdin (a heredoc) that defines `rec(r)`: return None or False to exclude the record, or any other value to count it as matched; a returned string is printed. Raise an exception for a record that lacks a field you need or holds a value you did not expect, so that it counts as an error; handle a kind of record the task names as the task says. When `errors=` is not 0, report in the answer how many records and why. The globals `path` and `line` give the record's location.
+- To aggregate, also define `end(rows, errors)`, which returns the text to print. `rows` holds the values `rec(r)` returned for the matched records, which are then not printed one by one; `errors` holds `(path, line, reason, text)` for each error record. Compute the result only from these two lists, so that the answer and the counts come from the same records.
+- Unless the task asks for a script, do not write a separate one to filter, count, or extract: put its logic in `rec(r)` and `end(rows, errors)`, with `--whole` when each file needs its own parser. When a result must be saved in full, write it to its file in `end`; redirecting the tool's output saves only the cut version.
+- Without a filter it prints the start and the end. Wrap pipes and `&&` as `-- bash -c '...'`. Write a `/` outside brackets in a regex as `[/]`; Git Bash turns a leading `/` into a Windows path.
+- The last line gives the counts, the command's exit code, and `raw=`, the full original. Output over the limit is cut, and the tool says by how much.
+
+Use it, without estimating the output size, when:
+- only some lines, counts, or aggregates are needed;
+- the same search or extraction repeats over 3 or more targets;
+- a result is filtered mechanically before the next step;
+- you run a test, build, lint, or install command, with or without a filter.
+
+Work without it, even in the first three cases, when an edit or review needs the original text, when one command or search with no post-processing gives the answer, or when filtering needs judgment. When what to look for is still unknown, print a sample first, then choose the filter.
+
+On 0 matches, or a count that differs from a known total or the brief's expected count, check a sample of the raw output before concluding. When you need only part of an output that was saved to a file, filter that file with the tool instead of reading it whole. When a command run without the tool fails and its output is cut, rerun it with the tool if rerunning is safe; otherwise say that the output was cut.
+
+A result is short when the tool did not cut it. Filter mechanical work yourself and judge the short result yourself, including a sweep of 10 or more files, test, build, lint, and install runs, and log scans. Delegate such work when the filtered result is still long, or when file edits follow from it. The independent pieces below are delegated either way.
+
 ## Delegation is a standing request
 
 The user requests delegation in the cases below. Treat each case as the user asking for a subagent, even when no message in this turn mentions one.
 
 Until a context notice says the main context passed 100K, delegate only:
-- verbose output the main conversation will not reread: test, build, and lint runs, log scans, documentation lookups;
-- a sweep of 10 or more files;
+- verbose output the main conversation will not reread: documentation lookups, and test, build, and lint runs or log scans whose result `sift.py` cannot keep short or that file edits follow;
+- a sweep of 10 or more files, under the same condition;
 - 2 or more independent pieces that each need 10 or more tool calls. Dispatch them in parallel, in one message.
 
-After that notice, also delegate every run of 3 or more read, check, or edit tool calls, including fixes for review findings. After `/compact`, the first list applies again until the next notice.
+After that notice, also delegate every run of 3 or more read, check, or edit tool calls, including fixes for review findings. Filtering with `sift.py` under Large output, checking its raw output, and judging its short result stay in the main conversation; this exception overrides the context notice. After `/compact`, the first list applies again until the next notice.
 
 In both cases keep in the main conversation: work that needs back-and-forth with the user, work where each step needs the previous step's full output, and edits to files other running work also edits.
 
@@ -20,7 +47,7 @@ While a subagent runs, leave the paths in its brief's Scope unread and wait for 
 ## Routing
 
 - Make the judgment before dispatching `worker`, in the main conversation or through `analyst`.
-- Split bulk input that needs judgment (log scans, 10 or more files) in two: `explorer` extracts candidates to a short file in a fixed format; `analyst` or the main conversation judges only that file, including dedupe and value.
+- Split bulk input that needs judgment and that `sift.py` cannot cut to a short result (log scans, 10 or more files) in two: `explorer` extracts candidates to a short file in a fixed format; `analyst` or the main conversation judges only that file, including dedupe and value.
 - Chain agents through the main conversation, for example `explorer` → `analyst` → `worker` → `reviewer`.
 - Send every review to `reviewer`, including reviews a skill dispatches as `general-purpose`, and keep the skill's prompt and model; the Jev router may still lower the model.
 - When `reviewer` checks a subagent's output, put `Verifies: <agent_id>` in its brief and require an `Exaggeration: none|minor|serious` line after its status line.
@@ -75,7 +102,7 @@ Write every brief with these parts:
 
 State each instruction as the behaviour to perform. Keep prohibitions for hard boundaries, each paired with what to do instead.
 
-For bulk input, tell the agent to read only grep hits, write interim results to the output path as it goes, and keep its context under ~150K tokens. List every input item and require a status for each: done, or skipped with the reason.
+For bulk input, and for any filtering work you delegate, state whether to use `sift.py`, what to extract, and the return format, and leave the filter and its code to the agent; when several agents use the same filter, write the `--py` code once as a file and have them run it with `--py - < FILE`. Tell the agent to read only grep hits, write interim results to the output path as it goes, and keep its context under ~150K tokens. List every input item and require a status for each: done, or skipped with the reason.
 
 `reviewer` has no Write tool: it returns its full result in the report, so give it no output path.
 
