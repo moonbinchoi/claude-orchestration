@@ -136,7 +136,7 @@ test('input guard', async () => {
     assert.equal(r.fallback_reason, `input_rejected: ${rule}`, n); assert.equal(r.model, null, n);
   }
   assert.equal(f.calls, 0);
-  for (const s of ['Review the token budget.', 'Fix the monkey patch.', 'Use the tokenizer.', 'Rename and/or move a helper.', 'Review packages/server/src/handlers/auth for style.', 'Read https://example.com/a/b/c docs.']) {
+  for (const s of ['Review the token budget.', 'Fix the monkey patch.', 'Use the tokenizer.', 'Rename and/or move a helper.', 'Review packages/server/src/handlers/auth for style.']) {
     const r = await one(task(s), opts(fixed(payload({ haiku: 0.9, sonnet: 0.05, opus: 0.05 }))));
     assert.equal(r.fallback_reason, null, s);
   }
@@ -271,6 +271,15 @@ test('floor applies on the cached path too', async () => {
   await one(inp, o);
   const r = await one(inp, o);
   assert.equal(r.model, 'sonnet'); assert.equal(lines(o.dir)[1].cached, true); assert.equal(lines(o.dir)[1].floor_applied, true);
+});
+
+test('url, email and backslash path rejected (path_url_email), a slash between words accepted', async () => {
+  const f = fixed(payload({ haiku: 0.05, sonnet: 0.85, opus: 0.1 }));
+  for (const s of ['Read https://example.com/a/b/c docs.', 'Reply to bob@example.com about it.', 'Edit src\\main now.']) {
+    assert.equal((await one(task(s), opts(f))).fallback_reason, 'input_rejected: path_url_email', s);
+  }
+  assert.equal(f.calls, 0);
+  assert.equal((await one(task('Sort the import/export list.'), opts(f))).fallback_reason, null);
 });
 
 for (const [name, fn] of cases) {

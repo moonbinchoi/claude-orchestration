@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { guard } from './jev-tier.mjs';
+import { guard } from './jev-request.mjs';
 import { TYPE } from './guard-common.mjs';
 
 // shortcut: section bounds are matched by heading words, so prose that repeats a heading miscounts; parse the brief structure if the count is ever applied live

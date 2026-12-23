@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ROUTER_NARROW, MAIN_NARROW, combine } from './narrow-questions.mjs';
-import { INSTRUCTIONS } from './jev-tier.mjs';
+import { GUARD } from './jev-request.mjs';
 import { ROLE } from './main-pick.mjs';
 
 const A = (o) => Object.fromEntries(Object.entries(o).map(([k, p]) => [k, { type: 'noul', noul: p }]));
@@ -12,12 +12,12 @@ const test = (name, fn) => cases.push([name, fn]);
 test('question sets', () => {
   assert.deepEqual(Object.keys(ROUTER_NARROW), ['specified', 'cross_module', 'open_review', 'irreversible']);
   assert.deepEqual(Object.keys(MAIN_NARROW), ['relay_only', 'ambiguous_scope', 'design_decisions', 'many_parts', 'irreversible']);
-  for (const q of [...Object.values(ROUTER_NARROW), ...Object.values(MAIN_NARROW)]) { assert.equal(q.type, 'noul'); assert.ok(q.instructions.endsWith(INSTRUCTIONS)); }
+  for (const q of [...Object.values(ROUTER_NARROW), ...Object.values(MAIN_NARROW)]) { assert.equal(q.type, 'noul'); assert.ok(q.instructions.endsWith(GUARD)); }
   assert.ok(MAIN_NARROW.relay_only.instructions.startsWith(ROLE.trim()));
 });
 test('question wording is the spec wording', () => {
-  assert.equal(ROUTER_NARROW.specified.instructions, 'The brief fixes every step: the work is running commands, exact edits, file operations, or collecting matches into a fixed format.' + INSTRUCTIONS);
-  assert.equal(MAIN_NARROW.irreversible.instructions, ROLE.trim() + ' The work includes a risky or irreversible step.' + INSTRUCTIONS);
+  assert.equal(ROUTER_NARROW.specified.instructions, 'The brief fixes every step: the work is running commands, exact edits, file operations, or collecting matches into a fixed format.' + GUARD);
+  assert.equal(MAIN_NARROW.irreversible.instructions, ROLE.trim() + ' The work includes a risky or irreversible step.' + GUARD);
 });
 test('combine', () => {
   const base = { specified: 0.9, cross_module: 0.1, open_review: 0.1, irreversible: 0.1 };

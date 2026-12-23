@@ -1,12 +1,12 @@
 // narrow-questions: the model pick asked as several narrow Noul questions, and the code rule that joins the answers.
-import { INSTRUCTIONS } from './jev-tier.mjs';
+import { GUARD } from './jev-request.mjs';
 import { ROLE } from './main-pick.mjs';
 
 // the Noul band of jev-usage.md, not tuned on labels: an answer inside it reads toward the higher model
 const HARD_ABOVE = 0.30;
 const EASY_FROM = 0.70;
 
-const noul = (prefix, sentences) => Object.fromEntries(Object.entries(sentences).map(([k, s]) => [k, { type: 'noul', instructions: prefix + s + INSTRUCTIONS }]));
+const noul = (prefix, sentences) => Object.fromEntries(Object.entries(sentences).map(([k, s]) => [k, { type: 'noul', instructions: prefix + s + GUARD }]));
 
 // the first question of each set is the easy one; the rest are difficulty signals
 export const ROUTER_NARROW = noul('', {

@@ -1,5 +1,5 @@
 // query-build: builds one Jev request whose state carries the summary plus whatever facts and attributes this call has.
-import { guard } from './jev-tier.mjs';
+import { buildRequest, guard } from './jev-request.mjs';
 import { parseAttributes } from './query-attributes.mjs';
 import { computeFacts } from './query-facts.mjs';
 
@@ -9,8 +9,5 @@ export function buildQuery({ alias, summary, questions, agentType, brief, attrib
   if (rejected) return { rejected };
   const facts = computeFacts({ agentType, brief, agentsDir });
   const { attributes, dropped } = parseAttributes(attributesText);
-  const state = { summary };
-  if (Object.keys(facts).length) state.facts = facts;
-  if (Object.keys(attributes).length) state.attributes = attributes;
-  return { body: { model: alias, state, questions }, dropped };
+  return { body: buildRequest({ alias, state: { summary, facts, attributes }, questions }), dropped };
 }
