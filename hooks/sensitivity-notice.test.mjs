@@ -27,7 +27,7 @@ const text = (r) => r.hookSpecificOutput.additionalContext;
 // Write/Edit: the main's first S3 call is announced on the spot, once per session, and never blocks the call
 const first = onEvent(ev('PreToolUse', 'Edit'), o({ rate: S3 }));
 assert.match(text(first), /^Sensitivity notice \(S3\): this session wrote to ~\/\.claude\/rules\/x\.md\..*reviewer.*Model-lock/s);
-assert.ok(text(first).endsWith('Before reporting completion, run the test or check commands for the changed files. If the work is D1 on the Model scale, check the write yourself and send no reviewer; from D2, dispatch one independent `reviewer` review with a `Model-lock:` line.'));
+assert.ok(text(first).endsWith('Before reporting completion, run the test or check commands for the changed files. If the work is D1 on the Model scale, check the write yourself and send no reviewer; from D2, dispatch one independent `reviewer` review with the line `Model-lock: opus`. One review covers every notice of the same work.'));
 assert.equal(first.hookSpecificOutput.permissionDecision, undefined);
 assert.equal(onEvent(ev('PreToolUse', 'Edit'), o({ rate: S3 })), null);
 // shell: silent before the run, announces changed paths after it

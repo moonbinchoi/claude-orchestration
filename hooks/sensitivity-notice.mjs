@@ -9,7 +9,7 @@ import { lostHistory } from './lost-history.mjs';
 import { classify } from './sensitivity.mjs';
 import { diffSnapshots } from './snapshot-diff.mjs';
 
-const TAIL = 'Before reporting completion, run the test or check commands for the changed files. If the work is D1 on the Model scale, check the write yourself and send no reviewer; from D2, dispatch one independent `reviewer` review with a `Model-lock:` line.';
+const TAIL = 'Before reporting completion, run the test or check commands for the changed files. If the work is D1 on the Model scale, check the write yourself and send no reviewer; from D2, dispatch one independent `reviewer` review with the line `Model-lock: opus`. One review covers every notice of the same work.';
 const ID = /^[A-Za-z0-9_-]+$/;
 const isId = (s) => typeof s === 'string' && ID.test(s);
 const SHELL = ['Bash', 'PowerShell'];

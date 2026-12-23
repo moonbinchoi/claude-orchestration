@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { readTail } from '../jev/transcript-read.mjs';
 import { contextSize } from './context-size.mjs';
 
-const DELEGATE = 'From now on delegate every run of 3 or more read, check, or edit tool calls.';
+const DELEGATE = 'From now on the delegation list for after this notice in rules/orchestration.md applies, with its exceptions.';
 
 // Marker files are never pruned except by dropping below the threshold; empty files, so cost is negligible.
 export function onEvent(input, { recordDir, reader = readTail } = {}) {

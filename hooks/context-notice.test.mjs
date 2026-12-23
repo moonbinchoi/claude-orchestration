@@ -12,13 +12,13 @@ const input = { hook_event_name: 'PostToolUse', session_id: 's1', transcript_pat
 // 100K 이하: 알림 없음
 assert.equal(onEvent(input, at(100_000)), null);
 // 100K를 넘으면 한 번 알리고, 같은 문턱에서는 다시 알리지 않는다 (병렬 호출 포함)
-assert.match(onEvent(input, at(120_000)).hookSpecificOutput.additionalContext, /about 120K tokens \(over 100K\).*delegate every run of 3 or more/);
+assert.match(onEvent(input, at(120_000)).hookSpecificOutput.additionalContext, /about 120K tokens \(over 100K\).*the delegation list for after this notice/);
 assert.equal(onEvent(input, at(130_000)), null);
 // 200K: 현재 크기와 새 세션 제안, 100K 문구는 다시 붙지 않는다
 const t200 = onEvent(input, at(210_000)).hookSpecificOutput.additionalContext;
-assert.match(t200, /over 200K/); assert.doesNotMatch(t200, /delegate every run/);
+assert.match(t200, /over 200K/); assert.doesNotMatch(t200, /the delegation list for after this notice/);
 // 100K 알림 없이 200K를 넘으면 R5의 내용도 담는다
-assert.match(onEvent({ ...input, session_id: 's2' }, at(205_000)).hookSpecificOutput.additionalContext, /over 200K.*delegate every run/s);
+assert.match(onEvent({ ...input, session_id: 's2' }, at(205_000)).hookSpecificOutput.additionalContext, /over 200K.*the delegation list for after this notice/s);
 // both markers written: the 100K notice does not fire afterwards
 assert.equal(onEvent({ ...input, session_id: 's2' }, at(206_000)), null);
 // /compact로 문턱 아래로 내려가면 기록이 지워지고, 다시 넘으면 다시 알린다

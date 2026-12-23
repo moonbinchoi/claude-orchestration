@@ -4,7 +4,6 @@
 - Message: subject `<area>: <summary>` in the imperative, blank line, body, blank line, then the `Co-Authored-By` trailer the system reminder gives.
 - Start the body with what the user wanted from this change: the problem and the goal, from the user's request, or from intent.md Problem and Goals when a design folder exists. Then add what changed if the subject does not say it. A reader of the log alone should be able to follow why the code was developed.
 - Write the change story in the commit message. Instruction files (rules, agents, skills, docs, memory) hold current instructions only.
-- Put the trailer in `-m` or a heredoc.
 
 ## ~/.claude
 - Commit on `main`, the default branch.
@@ -13,7 +12,7 @@
   ```sh
   cd ~/.claude && t="$TEMP/settings.stage.json" && git show HEAD:settings.json > "$t"
   # edit $TEMP/settings.stage.json with the Edit tool
-  git update-index --cacheinfo 100644,"$(git hash-object -w "$t")",settings.json && git diff --cached -- settings.json
+  cd ~/.claude && t="$TEMP/settings.stage.json" && git update-index --cacheinfo 100644,"$(git hash-object -w "$t")",settings.json && git diff --cached -- settings.json
   ```
 - Hand force pushes, branch renames, default-branch changes, and other destructive git commands to the user as exact commands that start with `cd`. Afterwards verify with read-only `gh api` or `gh repo view`.
 - Check that `git config core.hooksPath` prints `hooks/git`. If not, run `git config core.hooksPath hooks/git`; a fresh clone does not carry it.
