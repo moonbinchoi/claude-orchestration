@@ -42,6 +42,8 @@ After that notice, also delegate every run of 3 or more read, check, or edit too
 
 In both cases keep in the main conversation: work that needs back-and-forth with the user, work where each step needs the previous step's full output, and edits to files other running work also edits.
 
+In Code Mode, one script counts as one tool call in both lists.
+
 While a subagent runs, leave the paths in its brief's Scope unread and wait for its report.
 
 ## Routing
@@ -73,6 +75,8 @@ Keep steps that depend on each other in one agent.
 Pass `model` only in these cases:
 - `worker`, on every dispatch: the model the scale gives.
 - `analyst`: `sonnet` when the input is bulk.
+- A dispatch a skill defines: the model the skill asks for, or `opus` where it asks for the most capable one.
+- After BLOCKED: the model On BLOCKED below gives.
 - `fable`: only when the user asks for it.
 
 Run at most 2 Opus agents at once, counted by the model you dispatch with: `analyst` and `reviewer` without a `model` override, and forks of an Opus main. Several at once exhaust the usage limit.
