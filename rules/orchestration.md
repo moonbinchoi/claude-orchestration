@@ -38,7 +38,7 @@ Until a context notice says the main context passed 100K, delegate only:
 - a sweep of 10 or more files, under the same condition;
 - 2 or more independent pieces that each need 10 or more tool calls. Dispatch them in parallel, in one message.
 
-After that notice, also delegate every run of 3 or more read, check, or edit tool calls, including fixes for review findings. Filtering with `sift.py` under Large output, checking its raw output, and judging its short result stay in the main conversation; this exception overrides the context notice. After `/compact`, the first list applies again until the next notice.
+After that notice, also delegate every run of 3 or more read, check, or edit tool calls, including fixes for review findings. Filtering with `sift.py` under Large output, checking its raw output, and judging its short result stay in the main conversation. After `/compact`, the first list applies again until the next notice.
 
 In both cases keep in the main conversation: work that needs back-and-forth with the user, work where each step needs the previous step's full output, and edits to files other running work also edits.
 
