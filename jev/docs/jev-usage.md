@@ -12,7 +12,7 @@ Leading word: **snap judgment**. Jev answers what a knowledgeable person could j
 
 ## Calling
 
-- Build every request with `buildRequest`, `GUARD` and `checkText` from `jev-request.mjs`. `checkText` options per caller: router none, main-pick `slash`; `/jev` still uses its own copy of the checks until it is connected.
+- Build a new caller's request with `buildRequest`, `GUARD` and `checkText` from `jev-request.mjs`, as the router (no `checkText` option) and main-pick (`slash`) do. `/jev` has its own guard sentence, checks and assembly.
 - Use `jev-client.mjs` `systemOne()` (strict validation of choice, score and noul answers, typed `JevError`, caller-owned timeout, 64 KiB cap). Every caller fails open to the non-Jev path.
 - Request: `POST https://api.typesafe.ai/v1/systemone`, header `Authorization: Bearer <key>` (key in env `TYPESAFE_API_KEY`), JSON body (or `multipart/form-data` for image parts):
   - `model` (required): name or alias from `GET /v1/models`.

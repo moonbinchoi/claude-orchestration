@@ -90,11 +90,14 @@ test('guard rejection: no call, summary omitted from log', async () => {
   assert.equal('summary' in logs(d)[0], false);
 });
 test('url or email rejected (path_url_email), no call', async () => {
-  for (const s of ['Read the guide at https://example.com and plan.', 'Reply to bob@example.com about the plan.']) {
+  for (const s of ['Read the guide at https://example.com and plan.', 'Reply to bob@example.com about the plan.', 'Edit src/main now.']) {
     const f = fixed(payload());
     assert.equal((await go({ summary: s }, f)).line, 'Jev failed: input_rejected: path_url_email');
     assert.equal(f.calls, 0);
   }
+});
+test('a plain number is not redactable text here', async () => {
+  assert.match((await go({ summary: 'Fix issue 12345 today.' }, fixed(payload()))).line, /^Jev: /);
 });
 test('bad_input', async () => {
   assert.equal((await go(null, fixed(payload()))).line, 'Jev failed: bad_input');
