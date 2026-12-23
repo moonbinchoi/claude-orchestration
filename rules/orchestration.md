@@ -50,13 +50,12 @@ While a subagent runs, leave the paths in its brief's Scope unread and wait for 
 - Split bulk input that needs judgment and that `sift.py` cannot cut to a short result (log scans, 10 or more files) in two: `explorer` extracts candidates to a short file in a fixed format; `analyst` or the main conversation judges only that file, including dedupe and value.
 - Chain agents through the main conversation, for example `explorer` → `analyst` → `worker` → `reviewer`.
 - Send every review to `reviewer`, including reviews a skill dispatches as `general-purpose`, and keep the skill's prompt and model; the Jev router may still lower the model.
-- When `reviewer` checks a subagent's output, put `Verifies: <agent_id>` in its brief and require an `Exaggeration: none|minor|serious` line after its status line.
 - Use a fork when the task needs this conversation's context: it shares the cache but runs on the main model. Use a fresh agent otherwise.
 
 ## Jev router
 
 A PreToolUse hook lowers each dispatch's `model` to the lower of the rule model (the `model` you pass, else the agent's frontmatter model) and Jev's tier for the brief's `Summary:` line. Dispatch with the model the Model section chooses; never call jev-tier yourself.
-- The `Summary:` line is the only text sent to Jev: English, 1-2 sentences, no secrets, paths, code, or raw user prompt.
+- Only the `Summary:` line and the agent type are sent to Jev. Write the line in English, 1-2 sentences, with no secrets, paths, code, or raw user prompt.
 - Add a line `Model-lock: <model>` (haiku, sonnet, opus, or fable) when the model must not be lowered: the user chose it, a project rule fixes this agent's model, or On BLOCKED raised it. The hook dispatches that model; a lock line without one is denied.
 
 ## Model
@@ -86,14 +85,14 @@ On BLOCKED:
 
 ## Review
 
-- S3 writes (global instruction assets, deletion of git-tracked files, git history rewrite) raise a sensitivity notice: follow it.
+- S3 writes (global instruction assets, deletion of git-tracked files, git history rewrite) raise a sensitivity notice. At D1, check the write yourself and send no reviewer; from D2, follow the notice.
 - Work with no S3 write: send no review when it wrote nothing. When it wrote (S2), send one `reviewer` review only at D3 or above.
-- Send every review a skill requires, whatever the difficulty.
+- Send every review a skill requires, whatever the difficulty and also when the work wrote nothing. At D3 or above it counts as the one S2 review.
 
 ## Brief
 
 Write every brief with these parts:
-- **Summary**: the first line, `Summary: <1-2 sentence English summary>`. When a task is split, name each piece's scope in it. When a dispatch repeats earlier work on purpose (A/B arms, calibration series, variants), add a line `Repeat: <reason>`.
+- **Summary**: the first line, `Summary: <1-2 sentence English summary>`. When a task is split, name each piece's scope in it.
 - **Goal**: the outcome and a checkable completion criterion that covers every item in scope ("every caller updated", not "verify the change").
 - **Context**: the paths, facts, and decisions the agent needs, and where to start looking. Pass large inputs as file paths; leave out conversation history.
 - **Scope**: what to touch and what to leave. When sources are split across agents, name the sources the others cover.
@@ -106,13 +105,11 @@ For bulk input, and for any filtering work you delegate, state whether to use `s
 
 `reviewer` has no Write tool: it returns its full result in the report, so give it no output path.
 
-Put a line `Review-basis: <s3|skill|rule|user> D<1-4>` right after the Summary line of every `reviewer` brief: the first cause that applies, in that order, and the reviewed work's grade on the Model scale. The registry keeps the brief, so reviews can be counted by cause and grade.
-
 Before acting on a claim that decides a verdict, an edit, or a choice between options, read the lines it cites yourself. A verbatim quote with its path and line range in the agent's report counts as read.
 
 ## Interruptions
 
-- Resume a stopped agent within an hour; after that, start a fresh one from its interim file. The cache expires after an hour, and resuming rewrites the whole context.
+- Resume a stopped agent within five minutes; after that, start a fresh one from its interim file. A subagent's prompt cache expires after five minutes, and resuming rewrites the whole context.
 - To stay under a concurrency cap, hold new dispatches until a running agent finishes. Do not stop running agents.
 
 ## Long work
