@@ -40,6 +40,12 @@ test('one call per item, in parallel', async () => {
     assert.ok(b.questions.length.instructions.endsWith(' ' + GUARD));
   }
 });
+test('state group reaches the request body intact', async () => {
+  const state = { word_count: 412, draft: { audience: 'reviewers', final: false } };
+  const f = ok();
+  await ask(req(item('pr_1', { state })), { fetchImpl: f, dir: tmp() });
+  assert.deepEqual(f.bodies[0]?.state, state);
+});
 test('guard sentence not doubled', async () => {
   const q = { ...choiceQ, instructions: choiceQ.instructions + ' ' + GUARD };
   const f = ok();
@@ -112,7 +118,8 @@ test('log has hash and length only', async () => {
   const text = req(item('pr_1'), noulItem);
   await ask(text, { fetchImpl: ok(), dir: d });
   await ask(req(item('pr_1', { state: { audience: '한국어' } })), { fetchImpl: ok(), dir: d });
-  const [a, b] = logs(d);
+  await ask(req(item('pr_1', { state: { Bad_name: 1 } })), { fetchImpl: ok(), dir: d });
+  const [a, b, c] = logs(d);
   const keys = ['ts', 'outcome', 'request_sha256', 'request_bytes', 'n_items', 'item_outcomes', 'n_questions', 'types', 'top_p', 'latency_ms', 'jev_model_alias', 'jev_model_resolved'];
   assert.deepEqual(Object.keys(a).sort(), [...keys].sort());
   assert.deepEqual(Object.keys(b).sort(), [...keys].sort());
@@ -127,10 +134,11 @@ test('log has hash and length only', async () => {
   assert.equal(a.jev_model_resolved, 'jev-1.14-test');
   assert.equal(a.jev_model_alias, 'jev-latest');
   assert.equal(b.outcome, 'input_rejected: cjk');
+  assert.equal(c.outcome, 'input_rejected: bad_id');
   assert.equal(b.n_items, null);
   assert.equal(b.top_p, null);
   const raw = readFileSync(join(d, 'jev-ask.jsonl'), 'utf8');
-  for (const s of ['reviewers', 'word_count', 'audience', 'length', 'pr_1', 'pr_2', 'keep', 'shorten', 'Pick whether']) assert.ok(!raw.includes(s), s);
+  for (const s of ['reviewers', 'word_count', 'audience', 'Bad_name', 'length', 'pr_1', 'pr_2', 'keep', 'shorten', 'Pick whether']) assert.ok(!raw.includes(s), s);
 });
 test('exit code 0', () => {
   const r = spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), 'jev-ask.mjs'), join(tmp(), 'missing.json')], { env: { ...process.env, JEV_DIR: tmp() }, encoding: 'utf8' });

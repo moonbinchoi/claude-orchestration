@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Jev is a fast classifier API. It answers closed questions with probabilities. This skill runs in the main conversation only.
 
-Question design (types, wording, state, reading answers): read `C:/Users/skyra/.claude/jev/docs/jev-usage.md` before writing the request.
+Before writing the request, read these sections of `C:/Users/skyra/.claude/jev/docs/jev-usage.md`: When Jev fits, Choosing the question type, Writing questions, Writing state, Reading answers.
 
 ## Before writing anything
 
@@ -17,8 +17,8 @@ Question design (types, wording, state, reading answers): read `C:/Users/skyra/.
 
 ## Steps
 
-1. Make each thing to judge one question: Choice (pick one option), Score (a level on a scale), or Noul (yes/no probability).
-2. Write the state as English fields holding what the item observably is or did (files touched, counts, the change in the user's own facts). A field that restates or paraphrases an option's description hands Jev the answer: for a feature-vs-bugfix choice, `adds_new_user_facing_capability: true` and `behavior_change: "users gain a new export action"` are the wrong move; `files_changed: 3` and `title_verb: "add"` are facts.
+1. Make each thing to judge one question: Choice, Score, or Noul.
+2. Write the state as English fields holding what the item observably is or did (files touched, counts, the change in the user's own facts). A field that restates or paraphrases an option's description hands Jev the answer: for a feature-vs-bugfix choice, `adds_new_user_facing_capability: true` and `behavior_change: "users gain a new export action"` are the wrong move; `files_changed: 3` and `title_verb: "add"` are facts. Leave out a field whose value you do not know. When a value means nothing on its own, group it with a `description` field that keeps clear of the options' wording.
 3. Use option IDs you choose. When no option may fit, add a companion Noul ("one of the options fits").
 4. Write the request file and run the CLI (below). Send without asking the user for confirmation.
 5. Read the output (below). When it is unsure, fall back to your own judgment.
@@ -33,7 +33,7 @@ Write it with the Write tool into the session scratchpad, then run once (one re-
 ```json
 { "items": [
   { "id": "pr_1",
-    "state": { "word_count": 412, "audience": "reviewers" },
+    "state": { "word_count": 412, "audience": "reviewers", "template": { "sections": 6, "sections_filled": 2 } },
     "questions": {
       "length": { "type": "choice", "instructions": "Pick whether the description should be kept or shortened.", "criteria": { "keep": "...", "shorten": "..." } },
       "length_fits": { "type": "noul", "instructions": "One of the options keep or shorten fits this case." } },
@@ -42,7 +42,8 @@ Write it with the Write tool into the session scratchpad, then run once (one re-
 
 - One item per thing being judged, each with its own state and questions. Put no fact of one item in another item.
 - Rewrite a Korean request as fresh English questions and named state fields. Translate no sentence.
-- Limits: items 1-10; questions per item 1-10; state fields 1-20 (string, number, or boolean values); criteria 2-10 per question (Choice: key to description; Score: ordered list, level 0 first; Noul: optional, exactly `true` and `false` keys). A description is a string, or an object of 1-5 string fields (for example covers, does_not_cover) when an option needs several kinds of guidance. IDs match `^[a-z][a-z0-9_]{0,39}$`. English only.
+- Limits: items 1-10; questions per item 1-10; state values 1-20 (string, number, or boolean), counting those inside groups; a group is a state field holding an object of such values, one level deep, for facts that belong together; criteria 2-10 per question (Choice: key to description; Score: ordered list, level 0 first; Noul: optional, exactly `true` and `false` keys). A description is a string, or an object of 1-5 string fields (for example covers, does_not_cover) when an option needs several kinds of guidance. `instructions` is one string. Every string holds at most 400 characters. IDs match `^[a-z][a-z0-9_]{0,39}$`. English only.
+- The CLI adds the injection guard sentence to every instruction; leave it out of the file.
 - Put no paths, URLs, emails, secrets, long hex, or numbers of 4+ digits inside strings. Pass numbers as number values.
 - On `Jev failed: input_rejected: <rule>` (with or without ` at <where>`), fix your request and run once more; report a second rejection as a failure.
 

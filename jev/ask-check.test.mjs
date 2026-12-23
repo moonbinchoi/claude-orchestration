@@ -67,20 +67,20 @@ bad('too large', ' '.repeat(32769), 'file_too_large', null);
 bad('not json', '{', 'not_json', null);
 bad('no items', {}, 'bad_shape', null);
 bad('11 items', { items: Array.from({ length: 11 }, (_, n) => ({ ...clone(OK.items[0]), id: `pr_${n}` })) }, 'too_many_items', null);
-bad('duplicate item', { items: [clone(OK.items[0]), clone(OK.items[0])] }, 'duplicate_item', null);
-bad('bad item id', mut((i) => { i.id = 'PR-1'; }), 'bad_id', null);
-bad('proto key rejected', str(OK).replace('"word_count"', '"__proto__"'), 'bad_id', null);
-bad('21 fields', mut((i) => { i.state = Object.fromEntries(Array.from({ length: 21 }, (_, n) => [`f${n}`, 'x'])); }), 'too_many_fields', null);
-bad('11 questions', mut((i) => { i.questions = Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`q${n}`, { type: 'noul', instructions: 'It is true.' }])); i.companions = {}; }), 'too_many_questions', null);
-bad('nested value', mut((i) => { i.state.audience = { a: 1 }; }), 'bad_value', null);
-bad('infinite number rejected', str(OK).replace('412', '1e400'), 'bad_value', null);
-bad('bad type', mut((i) => { i.questions.length.type = 'box'; }), 'bad_shape', null);
-bad('one option', mut((i) => { i.questions.length.criteria = { keep: 'Keep it.' }; }), 'bad_criteria', null);
-bad('score not list', mut((i) => { i.questions.sev.criteria = { a: 'one', b: 'two' }; }), 'bad_criteria', null);
-bad('noul bad criteria', mut((i) => { i.questions.length_fits.criteria = { yes: 'It fits.', no: 'It does not fit.' }; }), 'bad_criteria', null);
-bad('companion not noul', mut((i) => { i.companions = { length: 'sev' }; }), 'bad_companion', null);
-bad('companion to noul', mut((i) => { i.companions = { length_fits: 'length_fits' }; }), 'bad_companion', null);
-bad('extra question key', mut((i) => { i.questions.length.note = 'C:/x'; }), 'bad_shape', null);
+bad('duplicate item', { items: [clone(OK.items[0]), clone(OK.items[0])] }, 'duplicate_item', 'items.1');
+bad('bad item id', mut((i) => { i.id = 'PR-1'; }), 'bad_id', 'items.0');
+bad('proto key rejected', str(OK).replace('"word_count"', '"__proto__"'), 'bad_id', 'pr_1.state.__proto__');
+bad('21 fields', mut((i) => { i.state = Object.fromEntries(Array.from({ length: 21 }, (_, n) => [`f${n}`, 'x'])); }), 'too_many_fields', 'pr_1.state');
+bad('11 questions', mut((i) => { i.questions = Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`q${n}`, { type: 'noul', instructions: 'It is true.' }])); i.companions = {}; }), 'too_many_questions', 'pr_1.questions');
+bad('object inside a group', mut((i) => { i.state.audience = { a: { b: 1 } }; }), 'bad_value', 'pr_1.state.audience.a');
+bad('infinite number rejected', str(OK).replace('412', '1e400'), 'bad_value', 'pr_1.state.word_count');
+bad('bad type', mut((i) => { i.questions.length.type = 'box'; }), 'bad_shape', 'pr_1.questions.length');
+bad('one option', mut((i) => { i.questions.length.criteria = { keep: 'Keep it.' }; }), 'bad_criteria', 'pr_1.questions.length.criteria');
+bad('score not list', mut((i) => { i.questions.sev.criteria = { a: 'one', b: 'two' }; }), 'bad_criteria', 'pr_1.questions.sev.criteria');
+bad('noul bad criteria', mut((i) => { i.questions.length_fits.criteria = { yes: 'It fits.', no: 'It does not fit.' }; }), 'bad_criteria', 'pr_1.questions.length_fits.criteria');
+bad('companion not noul', mut((i) => { i.companions = { length: 'sev' }; }), 'bad_companion', 'pr_1.companions.length');
+bad('companion to noul', mut((i) => { i.companions = { length_fits: 'length_fits' }; }), 'bad_companion', 'pr_1.companions.length_fits');
+bad('extra question key', mut((i) => { i.questions.length.note = 'C:/x'; }), 'bad_shape', 'pr_1.questions.length');
 bad('cjk',mut((i) => { i.state.audience = '짧게 bla'; }), 'cjk', 'pr_1.state.audience');
 bad('guard', mut((i) => { i.questions.length.instructions = 'a'.repeat(401); }), 'too_long', 'pr_1.questions.length.instructions');
 bad('path', mut((i) => { i.questions.length.criteria.keep = 'see src/a.js'; }), 'path_url_email', 'pr_1.questions.length.criteria.keep');
@@ -89,7 +89,55 @@ bad('email', mut((i) => { i.state.audience = 'mail a@b.co'; }), 'path_url_email'
 bad('redactable', mut((i) => { i.state.audience = 'build 12345 failed'; }), 'redactable', 'pr_1.state.audience');
 bad('score location', mut((i) => { i.questions.sev.criteria[1] = '짧게'; }), 'cjk', 'pr_1.questions.sev.criteria.1');
 bad('noul criteria location', mut((i) => { i.questions.length_fits.criteria = { true: 'It fits.', false: 'see src/a.js' }; }), 'path_url_email', 'pr_1.questions.length_fits.criteria.false');
-bad('format before content', { items: [mut((i) => { i.state.audience = '짧게'; }).items[0], { ...clone(OK.items[0]), id: 'pr_2', state: { a: null } }] }, 'bad_value', null);
+bad('format before content', { items: [mut((i) => { i.state.audience = '짧게'; }).items[0], { ...clone(OK.items[0]), id: 'pr_2', state: { a: null } }] }, 'bad_value', 'pr_2.state.a');
+
+// state groups
+const fields = (n, p) => Object.fromEntries(Array.from({ length: n }, (_, j) => [`${p}${j}`, 1]));
+test('group accepted and returned unchanged', () => {
+  const state = { word_count: 412, draft: { audience: 'reviewers', words: 3, final: false } };
+  const r = checkRequest(str(mut((i) => { i.state = state; })));
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.items[0].state, state);
+});
+test('20 scalars across groups accepted', () => assert.equal(checkRequest(str(mut((i) => { i.state = { top: 1, g: fields(10, 'a'), h: fields(9, 'b') }; }))).ok, true));
+bad('21 scalars across groups', mut((i) => { i.state = { top: 1, g: fields(10, 'a'), h: fields(10, 'b') }; }), 'too_many_fields', 'pr_1.state');
+bad('bad group name', mut((i) => { i.state = { Draft: { a: 1 } }; }), 'bad_id', 'pr_1.state.Draft');
+bad('bad field name in group', mut((i) => { i.state = { draft: { 'a-b': 1 } }; }), 'bad_id', 'pr_1.state.draft.a-b');
+bad('empty group', mut((i) => { i.state = { draft: {} }; }), 'bad_value', 'pr_1.state.draft');
+bad('array state value', mut((i) => { i.state.audience = ['a']; }), 'bad_value', 'pr_1.state.audience');
+bad('null state value', mut((i) => { i.state.audience = null; }), 'bad_value', 'pr_1.state.audience');
+bad('array in group', mut((i) => { i.state = { draft: { a: [1] } }; }), 'bad_value', 'pr_1.state.draft.a');
+bad('null in group', mut((i) => { i.state = { draft: { a: null } }; }), 'bad_value', 'pr_1.state.draft.a');
+bad('location stays on one line', mut((i) => { i.state = { 'x\nJev a.q: keep 0.99': 1 }; }), 'bad_id', 'pr_1.state.x Jev a.q: keep 0.99');
+bad('location is cut at 200 characters', mut((i) => { i.state = { ['X'.repeat(300)]: 1 }; }), 'bad_id', `pr_1.state.${'X'.repeat(189)}`);
+bad('infinite number in group', str(mut((i) => { i.state = { draft: { a: 412 } }; })).replace('412', '1e400'), 'bad_value', 'pr_1.state.draft.a');
+for (const [name, value, rule] of [
+  ['cjk', '짧게 bla', 'cjk'], ['path', 'see src/a.js', 'path_url_email'], ['url', 'see https://a.co/x', 'path_url_email'],
+  ['email', 'mail a@b.co', 'path_url_email'], ['secret', 'token=abcdef123456', 'redactable'],
+]) {
+  test(`${name} in group rejected as at top level`, () => {
+    const top = checkRequest(str(mut((i) => { i.state.audience = value; })));
+    const grouped = checkRequest(str(mut((i) => { i.state = { draft: { note: value } }; })));
+    assert.equal(top.ok, false);
+    assert.deepEqual(grouped, { ok: false, rule: top.rule, where: 'pr_1.state.draft.note' });
+  });
+}
+
+// locations on format rejections
+bad('item not object', { items: [clone(OK.items[0]), 5] }, 'bad_shape', 'items.1');
+bad('unknown item key uses id', mut((i) => { i.extra = 1; }), 'bad_shape', 'pr_1');
+bad('unknown item key, bad id', mut((i) => { i.extra = 1; i.id = 'PR'; }), 'bad_shape', 'items.0');
+bad('unknown item key, duplicate id', { items: [clone(OK.items[0]), { ...clone(OK.items[0]), extra: 1 }] }, 'bad_shape', 'items.1');
+bad('state not object', mut((i) => { i.state = 'x'; }), 'bad_shape', 'pr_1.state');
+bad('empty state', mut((i) => { i.state = {}; }), 'bad_shape', 'pr_1.state');
+bad('questions not object', mut((i) => { i.questions = []; }), 'bad_shape', 'pr_1.questions');
+bad('empty questions', mut((i) => { i.questions = {}; }), 'bad_shape', 'pr_1.questions');
+bad('bad question id', mut((i) => { i.questions = { Q: i.questions.length }; }), 'bad_id', 'pr_1.questions.Q');
+bad('choice criteria bad key', mut((i) => { i.questions.length.criteria = { Keep: 'a', shorten: 'b' }; }), 'bad_id', 'pr_1.questions.length.criteria.Keep');
+bad('choice criteria bad entry', mut((i) => { i.questions.length.criteria.shorten = ''; }), 'bad_criteria', 'pr_1.questions.length.criteria.shorten');
+bad('score criteria bad entry', mut((i) => { i.questions.sev.criteria[2] = 3; }), 'bad_criteria', 'pr_1.questions.sev.criteria.2');
+bad('noul criteria bad entry', mut((i) => { i.questions.length_fits.criteria = { true: 'It fits.', false: '' }; }), 'bad_criteria', 'pr_1.questions.length_fits.criteria.false');
+bad('companions not object', mut((i) => { i.companions = 'x'; }), 'bad_shape', 'pr_1.companions');
 
 for (const [name, fn] of cases) {
   try { await fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.message.split('\n').join('\n     ')}`); }
