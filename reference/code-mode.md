@@ -1,6 +1,6 @@
 # Claude Code "Code Mode" (reference)
 
-Sources: official docs https://code.claude.com/docs/en/code-mode and the Claude Code changelog, checked at v2.1.354. Re-check them only if the installed version is newer; the feature is experimental and "may change or be removed in any release". Where the two conflict, this file follows the changelog and says so.
+Sources: official docs https://code.claude.com/docs/en/code-mode and the Claude Code changelog, checked at v2.1.357. Re-check them only if the installed version is newer; the feature is experimental and "may change or be removed in any release". Where the two conflict, this file follows the changelog and says so.
 
 ## What it is
 - Opt-in, off by default. Claude writes JavaScript that makes several tool calls in one step; Claude Code runs it in the session. Without it, tools (Bash, Read, Edit, ...) are called one at a time.
@@ -20,14 +20,14 @@ Sources: official docs https://code.claude.com/docs/en/code-mode and the Claude 
 - Claude Code >= v2.1.323 (agent teams >= v2.1.326; mods that hook tool calls >= v2.1.327; feature-flag fetch off or OpenTelemetry events/metrics on >= v2.1.329; cloud providers >= v2.1.331; OpenTelemetry tracing >= v2.1.333).
 - Models: Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, or later.
 - Claude subscription, Console account, or a cloud provider (Bedrock, Google Cloud, Foundry, Claude Platform on AWS). Not through a gateway, with Claude for Government, or for orgs on the HIPAA configuration.
-- Interactive terminal `claude` only (not VS Code panel, Desktop app, cloud sessions). Native build; Windows needs Git for Windows. Not with an API key helper set.
+- Interactive terminal `claude` only (not VS Code panel, Desktop app, cloud sessions). Native build; Windows needs Git for Windows. Not with an API key helper set on a direct connection to Anthropic. Agent-team teammates in split panes start without it.
 
 ## Behavior and limits
-- Permissions: each inner tool call still goes through deny/ask rules and PreToolUse hooks under its normal tool name. In auto and bypassPermissions modes code runs without a prompt (except calls no mode auto-approves). In auto mode the classifier reviews the code, not each call, and cannot see run-time values. Other modes prompt per call. `"ask": ["REPL"]` gates the code itself.
+- Permissions: each inner tool call still goes through deny/ask rules and PreToolUse hooks under its normal tool name. In auto and bypassPermissions modes code runs without a prompt (except calls no mode auto-approves). In auto mode the classifier reviews the code, not each call, and cannot see run-time values. Other modes prompt per call. `"ask": ["REPL"]` gates the code itself; the prompt does not show the code, and approving it in auto mode starts the code even when the classifier would have blocked it.
 - Code can search with `Grep` and `Glob` without a Bash command, so a Bash-only rule or hook misses those searches. A command can reach a Bash hook as `cd 'app' && git push`: check each part.
 - PreToolUse hook failure: a timeout refuses the call; any other failure lets it go on to permission checks. `"onFailure": "block"` refuses in both cases, `"continue"` lets both go on.
 - Sandbox covers shell commands from the code; the JS and its file/web/MCP calls run outside it.
-- PostToolUse hook matching `REPL` can inspect/redact output (`tool_response`, `updatedToolOutput`). UserPromptSubmit hooks do not receive code output.
+- PostToolUse hook matching `REPL` can inspect/redact output (`tool_response`, `updatedToolOutput`); if that hook crashes, times out or prints invalid JSON, Claude gets the original output. UserPromptSubmit hooks do not receive code output.
 - Foreground code stops after 10 min; background code runs up to 2 h (start the session in auto or bypassPermissions). Esc stops the code; `/tasks` lists leftover background work.
 - Unavailable: Claude in Chrome, computer use, MCP events, connector file transfers, moving the session to the Desktop app.
 - Remote Control, `/background` and `/fork` work since v2.1.339 (changelog). The docs page still lists them as unavailable.

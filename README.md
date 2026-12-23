@@ -11,9 +11,9 @@ This is a personal setup published as a reference, not a drop-in package. It was
 | `CLAUDE.md` | Global writing and answering rules (replies in Korean, agent-facing text in English, a marker for decisions the user has not confirmed). |
 | `rules/orchestration.md` | When the main conversation delegates, which agent gets which work, how to pick each agent's model, and the brief format. |
 | `agents/` | Subagents: `explorer` (locate), `analyst` (explain), `researcher` (web), `worker` (execute a brief), `reviewer` (review), and `general-purpose` (twin of `worker`, kept because some plugins dispatch it by name). |
-| `hooks/` | Commit guard (shows the commit procedure, requires a `Co-Authored-By` trailer, blocks `--no-verify`/force options), agent/skill frontmatter validation, a session-start health check, and a git pre-commit hook. Notice hooks (never block): `context-notice.mjs` warns once when the main context crosses 100K and 200K tokens (size read by `context-size.mjs`); `sensitivity-notice.mjs` warns when the main session or a finished subagent wrote to protected files, using `sensitivity.mjs` (rates Write/Edit targets), `asset-snapshot.mjs` (before/after repository snapshots), `snapshot-diff.mjs` (compares them), and `lost-history.mjs` (finds commits that became unreachable). |
+| `hooks/` | Commit guard (shows the commit procedure, blocks `--no-verify`/force options), a session-start health check that also validates agent and skill frontmatter, and a git pre-commit hook (keeps user-owned `settings.json` lines out of commits and runs the tests of the staged folders). Notice hooks (never block): `context-notice.mjs` warns once when the main context crosses 100K and 200K tokens (size read by `context-size.mjs`); `sensitivity-notice.mjs` warns when the main session or a finished subagent wrote to protected files, using `sensitivity.mjs` (rates Write/Edit targets), `asset-snapshot.mjs` (before/after repository snapshots), `snapshot-diff.mjs` (compares them), and `lost-history.mjs` (finds commits that became unreachable). |
 | `tools/` | `sift.py` runs a command or reads files, keeps the full output on disk, and prints only the filtered records, the counts, and the exit code, under 10,000 bytes. |
-| `jev/` | The Jev router and its guards (see below), plus `docs/jev-usage.md`. |
+| `jev/` | The Jev router and the other agent hooks (see below), plus `docs/jev-usage.md`. |
 | `skills/jev/` | `/jev` skill: ask Jev ad-hoc classification questions from a session. |
 | `settings.json` | Hook wiring, env flags, enabled plugins. |
 | `projects/e--Claude-orchestration/memory/` | Claude Code auto-memory for the project where this config is developed. |
@@ -24,9 +24,8 @@ This is a personal setup published as a reference, not a drop-in package. It was
 
 **Jev router.** Jev is a fast text classifier from [TypeSafe](https://docs.typesafe.ai/). The hooks in `jev/agent-hooks.mjs` run on `UserPromptSubmit`, `PreToolUse(Agent)`, `PostToolUse(Agent)`, and `SubagentStop`:
 
-- `router-guard` lowers a dispatch's `model` when Jev rates the brief's `Summary:` line as needing a cheaper tier. A `Model-lock: <model>` line in the brief prevents lowering.
-- `dispatch-guard` flags duplicate dispatches; `retry-guard` flags a retry that fails for the same cause.
-- `stale-resume` warns before resuming a large context after more than an hour idle (the prompt cache has expired).
+- `router-guard` lowers a dispatch's `model` when Jev, given the brief's `Summary:` line and the agent type, picks a cheaper tier. A `Model-lock: <model>` line in the brief prevents lowering.
+- `stale-resume` blocks the first prompt to a large context after more than an hour idle (the prompt cache has expired).
 - `main-pick-trigger` asks the main session, on its first prompt, to check its own model against Jev's pick.
 
 Every Jev call fails open: without the API key, or when the API is slow or down, the hooks do nothing.

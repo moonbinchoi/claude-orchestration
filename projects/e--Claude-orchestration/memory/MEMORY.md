@@ -1,14 +1,13 @@
 - [Global orchestration design](global-orchestration-design.md) — rules + 6 agents: design record location, non-obvious facts on agents and cost; ~/.claude is a git repo
 - [One file, one function](one-file-one-function.md) — user rule for code layout; check before extending a file
-- [Jev router project](jev-router-project.md) — live Jev hooks, record locations, non-obvious facts; effort shadow to 2026-11-22
+- [Jev router project](jev-router-project.md) — live Jev hooks, record locations, non-obvious facts; read the 2026-12-22 audit before proposing a new guard
 - [settings.json model is user-owned](settings-model-user-owned.md) — fluid user value; never flag that line
 - [Report language Korean](report-language-korean.md) — prompt-file "Return in English" never overrides Korean reports to the user
 - [Knowledge layer removed](knowledge-layer-removed.md) — no knowledge layer; archive + archived GitHub repo locations; never reinstall or propose it
 - [sdlc plugin](sdlc-plugin.md) — own repo E:\Claude\sdlc-plugin, local-marketplace install, edit only via writing-skills
 - [Orchestration remote repo](orchestration-remote-repo.md) — public (MIT) GitHub claude-orchestration: main is live + default (old/v1 = previous design), what is tracked/excluded
-- [Jev usage reference](jev-usage-reference.md) — ~/.claude/jev/docs/jev-usage.md; read before any Jev call design; user-invoked /jev skill + jev-ask.mjs CLI; when the user asks to use Jev, Read ~/.claude/skills/jev/SKILL.md
+- [Jev usage reference](jev-usage-reference.md) — ~/.claude/jev/docs/jev-usage.md; read before any Jev call design (rules, live request forms); user-invoked /jev skill + jev-ask.mjs CLI; when the user asks to use Jev, Read ~/.claude/skills/jev/SKILL.md
 - [Harness work-unit folders](harness-design-docs-location.md) — one folder per work unit: E:\Claude\orchestration\docs\design\YYYY-MM-DD-slug (design docs + handoff + artifacts), never in ~/.claude
-- [Review rule recheck 2026-11-22](review-rule-recheck-2026-11-22.md) — on or after 2026-11-22 raise the skill-review exception with the user unasked; evidence sources listed
 - [Instruction files hold no history](instruction-files-no-history.md) — tracked rules/agents/skills/docs/memory: current instructions only; history lives in git log
 - [graphify rejected](graphify-rejected.md) — code-graph adoption rejected 2026-12-03 (no token gain); do not re-propose without new evidence
 - [Script-first remeasurement 2027-01-22](script-first-remeasure.md) — on or after 2027-01-22 offer the large-output remeasurement first, unasked; 15% line decides on a hook review
