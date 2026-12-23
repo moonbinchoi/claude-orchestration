@@ -16,6 +16,8 @@ test('checkText: default rejects url, email and backslash path, not a slash', ()
   assert.equal(checkText('Sort the import/export list.'), null);
   assert.equal(checkText('Sort the import/export list.', { slash: true }), 'path_url_email');
 });
+test('checkText: default rejects an email at a hyphenated domain', () => assert.equal(checkText('Mail bob@my-site.com today.'), 'path_url_email'));
+test('checkText with slash rejects an email at a hyphenated domain', () => assert.equal(checkText('Mail bob@my-site.com today.', { slash: true }), 'path_url_email'));
 test('checkText: cjk and redact are off by default, guard() comes first', () => {
   const long = 'Fix the failing unit test in one module and rename the helper function carefully 수';
   assert.equal(checkText(long), null);

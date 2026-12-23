@@ -40,7 +40,7 @@ export function guard(summary) {
 }
 
 // PATH_URL_EMAIL without its `\w/\w` branch, which would reject "import/export"
-const URL_EMAIL_BACKSLASH = /:\/\/|@\w+\.|\w\\\w/;
+const URL_EMAIL_BACKSLASH = /:\/\/|@[\w-]+\.|\w\\\w/;
 
 export function checkText(text, { slash = false, cjk = false, redact = false } = {}) {
   if (cjk && CJK.test(text)) return 'cjk';

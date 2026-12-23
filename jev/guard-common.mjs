@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 // slash path, url, email or backslash path left in text that would go to Jev
-export const PATH_URL_EMAIL = /\w\/\w|:\/\/|@\w+\.|\w\\\w/;
+export const PATH_URL_EMAIL = /\w\/\w|:\/\/|@[\w-]+\.|\w\\\w/;
 // one CJK character (Hangul, Han, Hiragana, Katakana), to detect text that is not English
 export const CJK = /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
