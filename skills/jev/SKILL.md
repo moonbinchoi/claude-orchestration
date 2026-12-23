@@ -1,6 +1,6 @@
 ---
 name: jev
-description: Use when the user asks to have Jev judge something, via `/jev <request>` or in plain words such as "ask Jev".
+description: "Have Jev judge something: `/jev <request>`."
 disable-model-invocation: true
 ---
 
