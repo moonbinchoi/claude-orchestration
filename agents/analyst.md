@@ -26,4 +26,4 @@ Use the format the brief defines; otherwise:
 - First line: DONE, PARTIAL, or BLOCKED.
 - Findings, each with its evidence as `path:line`.
 - Inferences labelled as such, and open questions under "Unverified".
-- Stay under 1,500 tokens unless the brief sets another cap.
+- Stay under 1,500 tokens unless the brief sets another cap. When the full result runs longer, write it to the path the brief names and return the path with a summary.
