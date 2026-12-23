@@ -187,19 +187,19 @@
     "mattpocock-skills@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "andrej-karpathy-skills@synced": false
+    "andrej-karpathy-skills@synced": false,
+    "engineering@synced": false
   },
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai Figma"
+    }
+  ],
   "extraKnownMarketplaces": {
     "ponytail": {
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
-      }
-    },
-    "karpathy-skills": {
-      "source": {
-        "source": "github",
-        "repo": "forrestchang/andrej-karpathy-skills"
       }
     }
   },
@@ -225,5 +225,12 @@
   "autoUpdatesChannel": "latest",
   "theme": "auto",
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "pluginConfigs": {
+    "ponytail@ponytail": {
+      "options": {
+        "ledger": false
+      }
+    }
+  }
 }
