@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Jev is a fast classifier API. It answers closed questions with probabilities. This skill runs in the main conversation only.
 
-Before writing the request, read these sections of `C:/Users/skyra/.claude/jev/docs/jev-usage.md`: When Jev fits, Choosing the question type, Writing questions, Writing state, Reading answers.
+Before writing the request, read Part 1 of `C:/Users/skyra/.claude/jev/docs/jev-call-design.md`.
 
 ## Before writing anything
 
@@ -18,7 +18,7 @@ Before writing the request, read these sections of `C:/Users/skyra/.claude/jev/d
 ## Steps
 
 1. Make each thing to judge one question: Choice, Score, or Noul.
-2. Write the state as English fields holding what the item observably is or did (files touched, counts, the change in the user's own facts). Keep each fact the user gave that bears on the question, worded as what happened rather than as the option it points to; a field that restates an option hands Jev the answer. For a feature-vs-bugfix choice, `files_changed: 3`, `title_verb: "add"` and `change: "export button on the report page"` are facts, while `adds_new_user_facing_capability: true` and `behavior_change: "users gain a new export action"` restate an option. Leave out a field whose value you do not know. When a value means nothing on its own, group it with a `description` field that keeps clear of the options' wording.
+2. Write the state as English fields. Keep each fact the user gave that bears on the question, worded as what happened rather than as the option it points to.
 3. Use option IDs you choose. When no option may fit, add a companion Noul ("one of the options fits").
 4. Write the request file and run the CLI (below). Send without asking the user for confirmation.
 5. Read the output (below). When it is unsure, fall back to your own judgment.
@@ -43,7 +43,6 @@ Write it with the Write tool into the session scratchpad, then run it once. Repe
 - One item per thing being judged, each with its own state and questions. Put no fact of one item in another item.
 - Rewrite a Korean request as fresh English questions and named state fields. Translate no sentence.
 - Limits: items 1-10; questions per item 1-10; state values 1-20 (string, number, or boolean), counting those inside groups; a group is a state field holding an object of such values, one level deep, for facts that belong together; criteria 2-10 per question (Choice: key to description; Score: ordered list, level 0 first; Noul: optional, exactly `true` and `false` keys). A description is a string, or an object of 1-5 string fields (for example covers, does_not_cover) when an option needs several kinds of guidance. `instructions` is one string. Every string holds at most 400 characters. IDs match `^[a-z][a-z0-9_]{0,39}$`. English only.
-- The CLI adds the injection guard sentence to every instruction; leave it out of the file.
 - Put no paths, URLs, emails, secrets, long hex, or numbers of 4+ digits inside strings. Pass numbers as number values.
 - On `Jev failed: input_rejected: <rule>` (with or without ` at <where>`), fix your request and run again: each run reports only the first problem it finds. When the same rejection comes back after a fix, report a failure.
 

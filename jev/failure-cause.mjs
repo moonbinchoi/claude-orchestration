@@ -1,4 +1,4 @@
-// failure-cause: redact paths, URLs, emails and secrets from text that may leave the machine (used by ask-check). Pure: no IO, no Jev.
+// failure-cause: redact paths, URLs, emails and secrets from text that may leave the machine (used by jev-request). Pure: no IO, no Jev.
 export function redact(s) {
   return String(s)
     .replace(/\w+:\/\/\S+/g, '<url>')

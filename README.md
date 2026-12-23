@@ -13,7 +13,7 @@ This is a personal setup published as a reference, not a drop-in package. It was
 | `agents/` | Subagents: `explorer` (locate), `analyst` (explain), `researcher` (web), `worker` (execute a brief), `reviewer` (review), and `general-purpose` (twin of `worker`, kept because some plugins dispatch it by name). |
 | `hooks/` | Commit guard (shows the commit procedure, blocks `--no-verify`/force options), a session-start health check that also validates agent and skill frontmatter, and a git pre-commit hook (keeps user-owned `settings.json` lines out of commits and runs the tests of the staged folders). Notice hooks (never block): `context-notice.mjs` warns once when the main context crosses 100K and 200K tokens (size read by `context-size.mjs`); `sensitivity-notice.mjs` warns when the main session or a finished subagent wrote to protected files, using `sensitivity.mjs` (rates Write/Edit targets), `asset-snapshot.mjs` (before/after repository snapshots), `snapshot-diff.mjs` (compares them), and `lost-history.mjs` (finds commits that became unreachable). |
 | `tools/` | `sift.py` runs a command or reads files, keeps the full output on disk, and prints only the filtered records, the counts, and the exit code, under 10,000 bytes. |
-| `jev/` | The Jev router and the other agent hooks (see below), plus `docs/jev-usage.md`. |
+| `jev/` | The Jev router and the other agent hooks (see below), plus `docs/jev-call-design.md`. |
 | `skills/jev/` | `/jev` skill: ask Jev ad-hoc classification questions from a session. |
 | `settings.json` | Hook wiring, env flags, enabled plugins. |
 | `projects/e--Claude-orchestration/memory/` | Claude Code auto-memory for the project where this config is developed. |

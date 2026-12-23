@@ -2,7 +2,7 @@
 import { GUARD } from './jev-request.mjs';
 import { ROLE } from './main-pick.mjs';
 
-// the Noul band of jev-usage.md, not tuned on labels: an answer inside it reads toward the higher model
+// the Noul band of jev-call-design.md, not tuned on labels: an answer inside it reads toward the higher model
 const HARD_ABOVE = 0.30;
 const EASY_FROM = 0.70;
 

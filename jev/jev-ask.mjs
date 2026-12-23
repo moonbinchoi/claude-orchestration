@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { JevError, systemOne } from './jev-client.mjs';
 import { createBreaker } from './breaker.mjs';
 import { loadConfig } from './guard-common.mjs';
+import { buildRequest } from './jev-request.mjs';
 import { append } from './registry.mjs';
 import { checkRequest } from './ask-check.mjs';
 import { formatItem } from './ask-format.mjs';
@@ -24,7 +25,7 @@ async function runItem(it, { alias, fetchImpl, br }) {
   const failure = (reason) => ({ reason, lines: [`Jev ${it.id} failed: ${reason}`], top_p: Array(nq).fill(null), model: null });
   let res;
   try {
-    res = await systemOne({ body: { model: alias, state: it.state, questions }, fetchImpl, signal: AbortSignal.timeout(DEADLINE_MS), timeoutMs: DEADLINE_MS, optional: Object.keys(it.companions) });
+    res = await systemOne({ body: buildRequest({ alias, state: it.state, questions }), fetchImpl, signal: AbortSignal.timeout(DEADLINE_MS), timeoutMs: DEADLINE_MS, optional: Object.keys(it.companions) });
     br.ok();
   } catch (e) {
     if (e instanceof JevError) { br.fail(); return failure(e.reason); }

@@ -1,9 +1,6 @@
 // ask-check: validates a /jev request file (format for every item first, then content) without changing it.
-import { CJK, PATH_URL_EMAIL } from './guard-common.mjs';
-import { guard } from './jev-tier.mjs';
-import { redact } from './failure-cause.mjs';
+import { NAME as ID, checkText } from './jev-request.mjs';
 
-const ID = /^[a-z][a-z0-9_]{0,39}$/;
 const TYPES = ['choice', 'score', 'noul'];
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => typeof v === 'string' && v !== '';
@@ -98,7 +95,7 @@ function* strings(it) {
   }
 }
 
-const contentRule = (s) => (CJK.test(s) ? 'cjk' : guard(s) ?? (PATH_URL_EMAIL.test(s) ? 'path_url_email' : redact(s) !== s.replace(/\s+/g, ' ').trim() ? 'redactable' : null));
+const contentRule = (s) => checkText(s, { slash: true, cjk: true, redact: true });
 
 export function checkRequest(raw) {
   try {

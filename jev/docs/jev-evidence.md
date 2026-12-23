@@ -1,6 +1,6 @@
 # Jev evidence
 
-Sources behind [jev-usage.md](jev-usage.md). Full digests (2026-10-22): `E:\Claude\orchestration\docs\research\global-orchestration\jev-research-2026-10-22\` (R1 official docs, R2 community, R3 literature, R4 hook practice, 00-synthesis). Our shadow analysis: `E:\Claude\orchestration\docs\research\global-orchestration\shadow-review-2026-10-22\`.
+Sources behind [jev-call-design.md](jev-call-design.md). Full digests (2026-10-22): `E:\Claude\orchestration\docs\research\global-orchestration\jev-research-2026-10-22\` (R1 official docs, R2 community, R3 literature, R4 hook practice, 00-synthesis). Our shadow analysis: `E:\Claude\orchestration\docs\research\global-orchestration\shadow-review-2026-10-22\`.
 
 Verified by main against the source: confidence formula (110 router rows), Vals AI figures, limpet figures. Everything else is researcher-reported; several pages were read as fetch summaries.
 

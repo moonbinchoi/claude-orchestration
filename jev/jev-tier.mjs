@@ -7,9 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { JevError, systemOne } from './jev-client.mjs';
 import { createBreaker } from './breaker.mjs';
 import { TYPE } from './guard-common.mjs';
-import { GUARD, buildRequest, checkText, guard } from './jev-request.mjs';
-
-export { guard }; // ask-check.mjs imports it from here
+import { GUARD, buildRequest, checkText } from './jev-request.mjs';
 
 const DEFAULTS = {
   confidenceFloor: 0.6,

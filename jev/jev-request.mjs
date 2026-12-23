@@ -1,4 +1,4 @@
-// jev-request: what every Jev call shares (guard sentence, text checks, name rules, request assembly).
+// jev-request: what Jev calls share (text checks, name rules, request assembly, and the guard sentence of the router and main-pick).
 import { assertEnglish } from './jev-client.mjs';
 import { CJK, PATH_URL_EMAIL } from './guard-common.mjs';
 import { redact as redactText } from './failure-cause.mjs';
