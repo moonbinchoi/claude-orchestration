@@ -20,10 +20,12 @@ commitIn(C, 't.txt');
 
 mkdirSync(join(R, 'skills/x/.git'), { recursive: true }); mkdirSync(join(R, 'skills/x/__pycache__'));
 writeFileSync(join(R, 'skills/x/.git/FETCH_HEAD'), '1'); writeFileSync(join(R, 'skills/x/__pycache__/a.pyc'), '1');
+mkdirSync(join(R, 'skills/synced/b'), { recursive: true }); writeFileSync(join(R, 'skills/synced/b/manifest.json'), '1');
 const repos = [{ dir: R, paths: ['rules', 'logs', 'skills'], walk: ['skills'] }];
 const s0 = snapshot(C, { repos });
 assert.deepEqual(Object.keys(s0.assets).filter((p) => /\.git|__pycache__/.test(p)), []);   // walk skips .git and __pycache__
 assert.equal(s0.failed, undefined);
+assert.equal(s0.assets[join(R, 'skills/synced/b/manifest.json')], undefined);        // account skill sync is not watched
 assert.equal(Object.keys(snapshot(R.toLowerCase(), { repos }).refs).length, 1);             // cwd in another letter case: still one repo
 assert.deepEqual(snapshot(C, { repos: [{ dir: R, paths: [], walk: ['rules/a.md'] }] }).failed, [R]); // walk error (not a directory) fails the repo
 assert.equal(Object.keys(snapshot(R, { repos: [...repos, ...repos] }).refs).length, 1);     // one repo scanned once, however spelled

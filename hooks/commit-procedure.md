@@ -4,7 +4,7 @@
 - Message: subject `<area>: <summary>` in the imperative, blank line, body, blank line, then the `Co-Authored-By` trailer the system reminder gives.
 - Start the body with what the user wanted from this change: the problem and the goal, from the user's request, or from intent.md Problem and Goals when a design folder exists. Then add what changed if the subject does not say it. A reader of the log alone should be able to follow why the code was developed.
 - Write the change story in the commit message. Instruction files (rules, agents, skills, docs, memory) hold current instructions only.
-- Put the trailer in `-m` or a heredoc. The commit guard rejects a commit whose `-m`, heredoc, and `-F` file lack it, including `--amend --no-edit`, `-C`, and `--fixup`.
+- Put the trailer in `-m` or a heredoc.
 
 ## ~/.claude
 - Commit on `main`, the default branch.

@@ -1,4 +1,4 @@
-// SessionStart: catch what the Write|Edit validator (frontmatter-validate.mjs) cannot see, and setup that upgrades can undo.
+// SessionStart: catch broken agent/skill frontmatter and setup that upgrades can undo.
 // 1. Agents/skills written by git, editors or shell commands: Claude Code drops a file whose frontmatter fails strict YAML without a word.
 // 2. Git Bash zoneinfo copied by hand (2026-11-08); a Git for Windows reinstall may remove it and TZ=Asia/Seoul falls back to UTC.
 import { execFile, execFileSync } from 'node:child_process';

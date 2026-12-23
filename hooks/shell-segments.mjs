@@ -1,4 +1,4 @@
-// Tokenizer for Bash/PowerShell command strings: splits into segments of words (+ heredoc bodies).
+// Tokenizer for Bash/PowerShell command strings: splits into segments of words (heredoc bodies are skipped).
 // shortcut: `2>&1` / `&>` split at `&`, upgrade if a caller needs it.
 
 // Read a `<<[-]DELIM` starting at i (on the `<<`). Returns { delim, strip, end } with end after the delimiter.
@@ -15,20 +15,17 @@ function readHeredocStart(s, i) {
   return { delim, strip, end: j };
 }
 
-// Read heredoc body lines starting at i (start of a line). Returns { body, end } with end after the delimiter line.
-function readBody(s, i, delim, strip) {
-  const lines = [];
+// Skip heredoc body lines starting at i (start of a line); returns the index after the delimiter line.
+function skipBody(s, i, delim, strip) {
   while (i <= s.length) {
     let nl = s.indexOf('\n', i);
     if (nl < 0) nl = s.length;
-    let line = s.slice(i, nl);
+    const line = s.slice(i, nl);
     const cmp = (strip ? line.replace(/^\t+/, '') : line).replace(/\r$/, '');
     i = nl + 1;
-    if (cmp === delim) break;
-    lines.push(line);
-    if (nl >= s.length) break;
+    if (cmp === delim || nl >= s.length) break;
   }
-  return { body: lines.join('\n'), end: Math.min(i, s.length) };
+  return Math.min(i, s.length);
 }
 
 // i is just after `$(` inside double quotes; returns the index after the matching `)`.
@@ -40,7 +37,7 @@ function skipSub(s, i) {
       const h = readHeredocStart(s, i);
       const nl = s.indexOf('\n', h.end);
       if (nl < 0) return s.length;
-      i = readBody(s, nl + 1, h.delim, h.strip).end;
+      i = skipBody(s, nl + 1, h.delim, h.strip);
       continue;
     }
     if (s[i] === '(') depth++;
@@ -55,14 +52,14 @@ export function segments(command, shell = 'bash') {
   const s = command;
   const esc = shell === 'powershell' ? '`' : '\\';
   const out = [];
-  let cur = { words: [], heredocs: [] };
+  let cur = { words: [] };
   let word = null; // { text, bare } while inside a word
   let pending = []; // heredocs awaiting the next newline
   const endWord = () => { if (word) { cur.words.push(word); word = null; } };
   const endSeg = () => {
     endWord();
-    if (cur.words.length || cur.heredocs.length) out.push(cur);
-    cur = { words: [], heredocs: [] };
+    if (cur.words.length) out.push(cur);
+    cur = { words: [] };
   };
   const add = (text, bare = '') => { word ??= { text: '', bare: '' }; word.text += text; word.bare += bare; };
 
@@ -71,11 +68,7 @@ export function segments(command, shell = 'bash') {
     if (c === '\n') {
       endWord();
       i++;
-      for (const p of pending) {
-        const r = readBody(s, i, p.delim, p.strip);
-        p.seg.heredocs.push(r.body);
-        i = r.end;
-      }
+      for (const p of pending) i = skipBody(s, i, p.delim, p.strip);
       pending = [];
       endSeg();
     } else if (c === ' ' || c === '\t' || c === '\r') {
@@ -95,7 +88,7 @@ export function segments(command, shell = 'bash') {
     } else if (c === '<' && s[i + 1] === '<') {
       const h = readHeredocStart(s, i);
       endWord();
-      pending.push({ delim: h.delim, strip: h.strip, seg: cur });
+      pending.push({ delim: h.delim, strip: h.strip });
       i = h.end;
     } else if ((c === '@') && !word && (s[i + 1] === "'" || s[i + 1] === '"') && /^\r?\n/.test(s.slice(i + 2, i + 4))) {
       const close = s[i + 1] + '@';

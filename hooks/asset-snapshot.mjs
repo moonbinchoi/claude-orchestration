@@ -13,10 +13,10 @@ const defaultRepos = (home) => [
 
 // Script runs rewrite these (.pyc, FETCH_HEAD), so they must not count as asset changes.
 const SKIP_DIRS = new Set(['.git', '__pycache__', 'node_modules']);
-function walkFiles(dir, out) {
+function walkFiles(dir, out, skip) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(e.name)) continue;
-    if (e.isDirectory()) walkFiles(join(dir, e.name), out);
+    if (SKIP_DIRS.has(e.name) || join(dir, e.name) === skip) continue;
+    if (e.isDirectory()) walkFiles(join(dir, e.name), out, skip);
     else if (e.isFile()) out.add(join(dir, e.name));
   }
 }
@@ -39,7 +39,7 @@ export function snapshot(cwd, { repos = defaultRepos(homedir()) } = {}) {
     try {
       const assets = {}, deleted = [], files = new Set();
       if (paths.length) for (const f of git(dir, 'ls-files', '-co', '--exclude-standard', '-z', '--', ...paths).split('\0')) if (f) files.add(join(dir, f));
-      for (const w of walk) if (existsSync(join(dir, w))) walkFiles(join(dir, w), files); // a walk error fails the whole repo
+      for (const w of walk) if (existsSync(join(dir, w))) walkFiles(join(dir, w), files, join(dir, 'skills', 'synced')); // a walk error fails the whole repo; skills/synced is the harness's account skill sync
       for (const f of files) try { const s = statSync(f); assets[f] = `${s.size}:${s.mtimeMs}`; } catch { /* file gone */ }
       for (const e of git(dir, 'status', '--porcelain', '-z', '--no-renames', '-uno').split('\0'))
         if (e.length > 3 && (e[0] === 'D' || e[1] === 'D')) deleted.push(join(root, e.slice(3)));

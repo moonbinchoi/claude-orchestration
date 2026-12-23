@@ -16,18 +16,15 @@ assert.equal(segments(`git commit -m "CLAUDECODE"`)[0].words[3].bare, '');
 const sub = texts(`git commit -m "$(cat <<'EOF'\nsay "hi" (1\nEOF\n)"`);
 assert.equal(sub.length, 4);
 assert.match(sub[3], /say "hi" \(1/);
-// heredoc attached to its segment
-const hd = segments(`git commit -F - <<'EOF'\nbody line\nEOF\necho after`);
-assert.deepEqual(hd[0].heredocs, ['body line']);
-assert.equal(hd[1].words[0].text, 'echo');
-assert.deepEqual(segments('cat <<-EOF\n\tx\n\tEOF')[0].heredocs, ['\tx']);
+// heredoc bodies are not commands
+assert.deepEqual(first(`git commit -F - <<'EOF'\nbody line\nEOF\necho after`), ['git', 'echo']);
+assert.deepEqual(first('cat <<-EOF\n\tx\n\tEOF'), ['cat']);
 // PowerShell here-string
 assert.deepEqual(texts(`git commit -m @'\nl1\nl2\n'@`).slice(3), ['l1\nl2']);
 // <<< here-string is not a heredoc
 const hs = segments('git commit -F - <<< "msg"\ngit push --force');
 assert.equal(hs.length, 2);
 assert.deepEqual(hs[1].words.map((x) => x.text), ['git', 'push', '--force']);
-assert.deepEqual(hs[0].heredocs, []);
 // line continuation is dropped
 assert.deepEqual(texts('git \\\n  commit -m "x"'), ['git', 'commit', '-m', 'x']);
 assert.deepEqual(texts('git \\\r\n  commit'), ['git', 'commit']);

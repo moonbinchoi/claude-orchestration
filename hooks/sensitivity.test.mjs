@@ -10,6 +10,9 @@ assert.equal(c('Edit', { file_path: 'rules/orchestration.md' }, 'C:\\Users\\skyr
 assert.equal(c('Write', { file_path: 'C:/Users/skyra/.claude/projects/e--x/memory/a.md' }), 'S2');             // memory folder
 assert.equal(c('Write', { file_path: 'E:/work/src/a.js' }), 'S2');
 assert.equal(c('Write', { file_path: undefined }), 'S2');
+// account skill sync: the harness writes skills/synced itself; other skill folders still count
+assert.equal(c('Write', { file_path: 'C:/Users/skyra/.claude/skills/synced/b/manifest.json' }), 'S2');
+assert.equal(c('Write', { file_path: 'C:/Users/skyra/.claude/skills/synced-x/SKILL.md' }), 'S3');
 // shell commands are never rated by string: always S2
 for (const cmd of ['git reset --hard HEAD~1', 'cp a.md ~/.claude/rules/x.md', 'rm tracked.txt', 'node -e "x"', 'cp "unterminated'])
   assert.equal(c('Bash', { command: cmd }), 'S2', cmd);

@@ -133,19 +133,6 @@
         ]
       },
       {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "C:/Users/skyra/.claude/hooks/frontmatter-validate.mjs"
-            ],
-            "timeout": 40
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",

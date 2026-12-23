@@ -1,4 +1,4 @@
-// PreToolUse hook: shows the commit procedure on the first commit per session and checks the commit trailer.
+// PreToolUse hook: shows the commit procedure on the first commit per session and blocks destructive git options.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,7 +8,6 @@ import { segments } from './shell-segments.mjs';
 export const RECORD_DIR = path.join(os.tmpdir(), 'claude-commit-procedure');
 export const PROCEDURE_PATH = fileURLToPath(new URL('./commit-procedure.md', import.meta.url));
 
-const TRAILER = /^\s*Co-Authored-By: [^<\n]+ <[^>\s]+>\s*$/m;
 const GIT_OR_GH = /git|gh/i;
 const GLOBAL_WITH_VALUE = new Set(['--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env']);
 const SKIP = new Set(['command', 'sudo', '{', '}', '!', 'then', 'do', 'else', 'time']);
@@ -16,7 +15,7 @@ const exeName = (w) => path.basename(w).toLowerCase().replace(/\.exe$/, '');
 
 // Per-subcommand rules: the one place where a git/gh invocation's subcommand and words are known.
 function checkInvocation(tool, sub, args, ctx) {
-  if (tool === 'git' && sub === 'commit') return [...checkCommit(args, ctx), ...blocked(args, 'commit', 'mFCct', ['--no-verify', '--no-gpg-sign'], 'n'), ...checkConfig(ctx.globalOpts)];
+  if (tool === 'git' && sub === 'commit') return [...blocked(args, 'commit', 'mFCct', ['--no-verify', '--no-gpg-sign'], 'n'), ...checkConfig(ctx.globalOpts)];
   if (tool === 'git' && sub === 'push') {
     const v = blocked(args, 'push', 'o', ['--force', '--force-with-lease', '--force-if-includes', '--no-verify'], 'f');
     if (args.some((a) => a.startsWith('+'))) v.push('git push: + refspec forces the push.');
@@ -74,31 +73,8 @@ function checkApi(args) {
   return v;
 }
 
-function checkCommit(args, ctx) {
-  const parts = [...ctx.heredocs];
-  for (let i = 0; i < args.length; i++) {
-    const w = args[i];
-    let m;
-    if (w === '--message' || w === '--file') parts.push(...take(args[++i], w === '--file', ctx));
-    else if ((m = /^--(message|file)=(.*)$/s.exec(w))) parts.push(...take(m[2], m[1] === 'file', ctx));
-    else if ((m = /^-[a-zA-Z]*?([mF])(.*)$/s.exec(w)) && !w.startsWith('--')) {
-      const val = m[2] || args[++i];
-      parts.push(...take(val, m[1] === 'F', ctx));
-    }
-  }
-  return TRAILER.test(parts.join('\n')) ? [] : ['git commit: no Co-Authored-By trailer in -m, heredoc or -F file. Add it with -m or a heredoc.'];
-}
-
-// -m value as is; -F value read from the file ('-' or unreadable: empty).
-function take(val, isFile, ctx) {
-  if (val === undefined) return [];
-  if (!isFile) return [val];
-  if (val === '-') return [];
-  try { return [ctx.readFile(path.resolve(ctx.dir, val))]; } catch { return []; }
-}
-
 // Returns { commit: boolean, violations: string[] } for one command string.
-function scan(command, shell, cwd, readFile) {
+function scan(command, shell) {
   const res = { commit: false, git: false, claudecode: false, violations: [] };
   for (const seg of segments(command, shell)) {
     if (seg.words.some((w) => /CLAUDECODE/i.test(w.bare))) res.claudecode = true;
@@ -123,31 +99,30 @@ function scan(command, shell, cwd, readFile) {
       const k = rest.findIndex((a) => (ps ? /^-(c|command)$/i : /^-\w*c$/).test(a));
       if (k >= 0 && rest[k + 1] !== undefined) {
         // powershell -Command takes all remaining words as the command
-        const inner = ps ? scan(rest.slice(k + 1).join(' '), 'powershell', cwd, readFile) : scan(rest[k + 1], 'bash', cwd, readFile);
+        const inner = ps ? scan(rest.slice(k + 1).join(' '), 'powershell') : scan(rest[k + 1], 'bash');
         res.commit ||= inner.commit; res.git ||= inner.git; res.claudecode ||= inner.claudecode; res.violations.push(...inner.violations);
       }
     } else if (tool === 'git' || tool === 'gh') {
       if (tool === 'git') res.git = true;
-      let dir = cwd; let j = 0;
+      let j = 0;
       const globalOpts = []; // git global options, e.g. ['-c', 'k=v'], for subcommand rules
       if (tool === 'git') {
         for (; j < rest.length && rest[j].startsWith('-'); j++) {
-          if (rest[j] === '-C') { globalOpts.push(rest[j], rest[j + 1]); dir = path.resolve(dir, rest[++j] ?? '.'); }
-          else if (rest[j] === '-c' || GLOBAL_WITH_VALUE.has(rest[j])) globalOpts.push(rest[j], rest[++j]);
+          if (rest[j] === '-C' || rest[j] === '-c' || GLOBAL_WITH_VALUE.has(rest[j])) globalOpts.push(rest[j], rest[++j]);
           else globalOpts.push(rest[j]);
         }
       }
       const sub = rest[j];
       if (tool === 'git' && sub === 'commit') res.commit = true;
-      res.violations.push(...checkInvocation(tool, sub, rest.slice(j + 1), { heredocs: seg.heredocs, dir, globalOpts, readFile }));
+      res.violations.push(...checkInvocation(tool, sub, rest.slice(j + 1), { globalOpts }));
     }
   }
   return res;
 }
 
-export function decide({ command, sessionKey, cwd, shell = 'bash' }, { seen, readFile }) {
+export function decide({ command, sessionKey, shell = 'bash' }, { seen, readFile }) {
   if (!GIT_OR_GH.test(command)) return { decision: 'allow' };
-  const { commit, git, claudecode, violations } = scan(command, shell, cwd ?? '.', readFile);
+  const { commit, git, claudecode, violations } = scan(command, shell);
   if (git && claudecode) violations.push('CLAUDECODE: do not set or unset this environment variable.');
   if (commit && !seen(sessionKey)) {
     return { decision: 'deny', reason: [...violations, '', readFile(PROCEDURE_PATH)].join('\n').replace(/^\n/, ''), procedure: true };
@@ -167,7 +142,7 @@ function main() {
     const sessionKey = input.agent_id ? `${input.session_id}__${input.agent_id}` : input.session_id;
     const shell = input.tool_name === 'PowerShell' ? 'powershell' : 'bash';
     const r = decide(
-      { command: input.tool_input?.command ?? '', sessionKey, cwd: input.cwd, shell },
+      { command: input.tool_input?.command ?? '', sessionKey, shell },
       { seen: (k) => fs.existsSync(path.join(RECORD_DIR, k)), readFile: (p) => fs.readFileSync(p, 'utf8') },
     );
     if (r.procedure) { fs.mkdirSync(RECORD_DIR, { recursive: true }); fs.writeFileSync(path.join(RECORD_DIR, sessionKey), ''); }
