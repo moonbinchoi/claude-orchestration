@@ -11,3 +11,4 @@
 - [Review rule recheck 2026-11-22](review-rule-recheck-2026-11-22.md) — on or after 2026-11-22 raise the skill-review exception with the user unasked; evidence sources listed
 - [Instruction files hold no history](instruction-files-no-history.md) — tracked rules/agents/skills/docs/memory: current instructions only; history lives in git log
 - [graphify rejected](graphify-rejected.md) — code-graph adoption rejected 2026-12-03 (no token gain); do not re-propose without new evidence
+- [Script-first remeasurement 2027-01-22](script-first-remeasure.md) — on or after 2027-01-22 offer the large-output remeasurement first, unasked; 15% line decides on a hook review
