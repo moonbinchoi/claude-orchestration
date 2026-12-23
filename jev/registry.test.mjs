@@ -7,10 +7,9 @@ import { append, readRegistry } from './registry.mjs';
 const tmp = () => mkdtempSync(join(tmpdir(), 'rg-test-'));
 const now = Date.now();
 const ts = new Date(now).toISOString();
-const D = { ts, event: 'dispatch', session_id: 's1', tool_use_id: 't1', prompt: 'p', same_as: 'tPrev' };
+const D = { ts, event: 'dispatch', session_id: 's1', tool_use_id: 't1', prompt: 'p' };
 const L = { ts, event: 'link', session_id: 's1', tool_use_id: 't1', agent_id: 'a1', resolved_model: 'm', launch_status: 'completed' };
-const S = { ts, event: 'stop', session_id: 's1', agent_id: 'a1', status: 'BLOCKED', failure: { subkind: null } };
-const V = (verdict) => ({ ts, event: 'retry_verdict', session_id: 's1', tool_use_id: 't1', class: 'new_cause', subkind: null, verdict });
+const S = { ts, event: 'stop', session_id: 's1', agent_id: 'a1', status: 'BLOCKED' };
 
 let failed = 0;
 const cases = [];
@@ -23,22 +22,16 @@ test('append writes jsonl; unwritable dir never throws', () => {
 });
 test('fold fields and defaults', () => {
   const [d] = fold([D]);
-  assert.deepEqual([d.status, d.agent_id, d.resolved_model, d.launch_status, d.failure, d.verdict, d.same_as], ['running', null, null, null, null, null, 'tPrev']);
-  assert.equal(fold([{ ...D, same_as: undefined }])[0].same_as, null);
+  assert.deepEqual([d.status, d.agent_id, d.resolved_model, d.launch_status], ['running', null, null, null]);
 });
 test('fold is order independent for link and stop', () => {
   const a = fold([D, L, S])[0], b = fold([D, S, L])[0];
-  assert.deepEqual(a, b); assert.deepEqual([a.status, a.agent_id, a.launch_status, a.failure], ['BLOCKED', 'a1', 'completed', { subkind: null }]);
+  assert.deepEqual(a, b); assert.deepEqual([a.status, a.agent_id, a.launch_status], ['BLOCKED', 'a1', 'completed']);
 });
-test('stop failure preferred over link failure; link failure used when stop has none', () => {
-  const lf = { ...L, failure: { subkind: 'auth' } };
-  assert.equal(fold([D, lf, S])[0].failure.subkind, null);
-  assert.equal(fold([D, lf, { ...S, status: 'DONE', failure: null }])[0].failure.subkind, 'auth');
-  assert.equal(fold([D, { ...S, status: 'DONE', failure: null }, lf])[0].failure.subkind, 'auth');
-});
-test('latest retry_verdict wins', () => {
-  const d = fold([D, L, V('would_flag'), V('pass')])[0];
-  assert.equal(d.verdict.verdict, 'pass'); assert.equal(d.verdict.class, 'new_cause');
+test('old rows with removed fields and retry_verdict events still fold', () => {
+  const old = [{ ...D, same_as: 'tPrev' }, { ...L, failure: { subkind: 'auth' } }, { ...S, failure: { subkind: null } }, { ts, event: 'retry_verdict', session_id: 's1', tool_use_id: 't1', verdict: 'pass' }];
+  const list = fold(old);
+  assert.equal(list.length, 1); assert.deepEqual([list[0].status, list[0].agent_id], ['BLOCKED', 'a1']);
 });
 test('session filter, 7-day window and garbage lines', () => {
   assert.deepEqual(fold([D], 's2'), []);

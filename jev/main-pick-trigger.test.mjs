@@ -23,6 +23,10 @@ test('fires on cli and claude-vscode; output shape and log', () => {
   assert.ok(TEXT.includes('main-pick.mjs "<summary>"') && !TEXT.includes('{'));
   assert.ok(TEXT.includes('already matches') && TEXT.includes('same turn') && TEXT.includes('/model and /effort'));
 });
+test('step 4: a Fable session shows the line, says the pick does not cover Fable, and continues', () => {
+  const step4 = TEXT.split('\n').find((l) => l.startsWith('4)'));
+  assert.match(step4, /Fable model[^.]*does not cover Fable[^.]*continue with the requested work in this same turn\./);
+});
 test('skip: unattended (nested claude -p inherits ENTRYPOINT); attended 1 fires', () => {
   const d = tmp();
   assert.equal(onPrompt({ session_id: 's1' }, { dir: d, env: { CLAUDE_CODE_ENTRYPOINT: 'claude-vscode', CLAUDE_CODE_SESSION_ATTENDED: '0' } }), null);
