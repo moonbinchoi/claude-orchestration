@@ -10,7 +10,7 @@ CODE "-" is read from stdin. The globals path and line locate the record.
 import argparse, codecs, contextlib, inspect, io, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
-LIMIT, HEAD = 9500, 6000  # UTF-8 bytes, as the harness counts; with its "Exit code N" the total stays under 10,000
+LIMIT, HEAD = 9500, 6000  # UTF-8 bytes, as the harness counts; with its "Exit code N" the total stays under 10,000; HEAD: filtered output only
 
 
 def lines(path):
@@ -209,8 +209,9 @@ def main(argv):
     room = LIMIT - len(tail.encode("utf-8", "replace"))
     if len(data) > room:
         mark = "\n[... {} characters cut; narrow the filter and rerun on the raw= file ...]\n"
-        rest = max(1, room - HEAD - len(mark) - len(str(len(body))))
-        head, end = data[:HEAD].decode("utf-8", "ignore"), data[-rest:].decode("utf-8", "ignore")
+        keep = room - len(mark) - len(str(len(body)))
+        first = HEAD if opt.keep or opt.py is not None else keep // 3  # unfiltered output: errors tend to be at the end
+        head, end = data[:first].decode("utf-8", "ignore"), data[-max(1, keep - first):].decode("utf-8", "ignore")
         body = head + mark.format(len(body) - len(head) - len(end)) + end
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
     sys.stdout.write(body + tail)

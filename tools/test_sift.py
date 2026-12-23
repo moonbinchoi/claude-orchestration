@@ -177,7 +177,12 @@ def test_cap():
             assert tail.endswith(errors)
             tail = tail[:-len(errors)]
         head = out[:m.start()]
-        assert body.startswith(head) and 5998 <= len(head.encode()) <= 6000 and tail and body.endswith(tail)
+        assert body.startswith(head) and tail and body.endswith(tail)
+        h, t = len(head.encode()), len(tail.encode())
+        if "--py" in args:  # filtered: the first 6,000 bytes, the rest from the end
+            assert 5998 <= h <= 6000, (h, t)
+        else:  # unfiltered: about 1/3 from the start, 2/3 from the end
+            assert h + t > 9000 and abs(t - 2 * h) <= 10, (h, t)
         assert len(head) + int(m[1]) + len(tail) == len(body), (m[1], len(tail), len(body))
 
 
